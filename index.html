@@ -7,12 +7,21 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23111' d='M10 0h4v13c0 3-2 5-5 5s-5-2-5-5h4c0 1 1 2 1 2s1 0 1-2V0z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.className+=" anim";</script>
 <style>
-:root{--bg:#f7f7f5;--ink:#111111;--mute:#9a9a9a;--sub:#7b7b7b;--link:#3a3a3a;--card:#ffffff;--line:#ececea;--line2:#e6e6e2;--faint:#b5b5b0;--logo:#8d8d8d;--hover:#fbfbf9;--border-h:#dcdcd6;--pill-bg:#111111;--pill-fg:#ffffff;--dot:#0d0d0d;color-scheme:light}
-[data-theme="dark"]{--bg:#0f0f0e;--ink:#f2f2ee;--mute:#8a8a86;--sub:#a3a39e;--link:#c8c8c2;--card:#171716;--line:#262624;--line2:#232321;--faint:#55554f;--logo:#8a8a86;--hover:#1c1c1a;--border-h:#3a3a36;--pill-bg:#f2f2ee;--pill-fg:#111111;--dot:#e8e8e4;color-scheme:dark}
+:root{--bg:#f7f7f5;--ink:#111111;--mute:#9a9a9a;--sub:#7b7b7b;--link:#3a3a3a;--card:#ffffff;--line:#ececea;--line2:#e6e6e2;--faint:#b5b5b0;--logo:#8d8d8d;--hover:#fbfbf9;--border-h:#dcdcd6;--pill-bg:#111111;--pill-fg:#ffffff;--dot:#0d0d0d;--accent:#b45309;--accent-soft:rgba(180,83,9,.14);--shadow:rgba(17,17,17,.12);--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;color-scheme:light}
+[data-theme="dark"]{--bg:#0f0f0e;--ink:#f2f2ee;--mute:#8a8a86;--sub:#a3a39e;--link:#c8c8c2;--card:#171716;--line:#262624;--line2:#232321;--faint:#55554f;--logo:#8a8a86;--hover:#1c1c1a;--border-h:#3a3a36;--pill-bg:#f2f2ee;--pill-fg:#111111;--dot:#e8e8e4;--accent:#fbbf24;--accent-soft:rgba(251,191,36,.16);--shadow:rgba(0,0,0,.55);color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
+
+/* ---------- focus visibility ---------- */
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.cta a:focus-visible,nav .signin:focus-visible,.modal .soc:focus-visible{outline-offset:4px;border-radius:999px}
+:focus:not(:focus-visible){outline:none}
+
+/* mono utility for metadata */
+.mono{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:400}
 html,body{height:100%}
 body{
   background:var(--bg);
@@ -46,7 +55,7 @@ nav{
 
 nav a.link{color:var(--link);text-decoration:none;transition:color .2s;cursor:pointer;position:relative}
 nav a.link:hover{color:var(--ink)}
-nav a.link::after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:1px;background:#111;transition:right .25s}
+nav a.link::after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:1px;background:var(--accent);transition:right .25s}
 nav a.link:hover::after,nav a.link.active::after{right:0}
 nav .signin{
   background:var(--pill-bg);color:var(--pill-fg);text-decoration:none;
@@ -80,6 +89,29 @@ nav .signin:hover{transform:translateY(-1px)}
 }
 .copy h1 .l1{display:block;color:var(--mute)}
 .copy h1 .l2{display:block;color:var(--ink)}
+
+/* typing effect */
+.copy h1{position:relative}
+.copy h1 .w{display:inline-block;white-space:pre}
+.copy h1.typing .ch{opacity:0}
+.copy h1.typing .ch.on{opacity:1}
+.type-caret{
+  position:absolute;left:0;top:0;width:2px;height:1em;border-radius:1px;
+  background:var(--accent);opacity:0;pointer-events:none;
+  transition:opacity .4s ease,left .06s linear,top .06s linear;
+}
+.type-caret.live{opacity:1}
+.type-caret.blink{animation:caretBlink 1.05s steps(1,end) infinite}
+@keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  /* the hero typing is deliberately NOT disabled here: it always animates */
+  .logos .logo,h2.reveal .hw{opacity:1!important;transform:none!important;transition:none!important}
+  .tile .bar{width:34px!important;transition:none!important}
+  .progress{display:none}
+  .modal .soc{animation:none!important}
+  .avail .dot{animation:none!important}
+  .mail-card:hover,.soc-tile:hover{transform:none!important}
+}
 .copy p{
   margin-top:20px;margin-left:auto;margin-right:auto;max-width:340px;
   color:var(--sub);font-size:clamp(13px,1.02vw,15.5px);line-height:1.4;
@@ -88,8 +120,8 @@ nav .signin:hover{transform:translateY(-1px)}
 .cta::before{
   content:"";position:absolute;left:10%;right:10%;bottom:-6px;height:16px;
   border-radius:50%;
-  background:linear-gradient(90deg,#ffcf5a,#7dffa8,#5ad7ff,#9b7bff,#ff6fd8,#ffb36b);
-  filter:blur(9px);opacity:.85;
+  background:var(--accent);
+  filter:blur(11px);opacity:.55;
   transition:opacity .3s,filter .3s,bottom .3s;
   pointer-events:none;
 }
@@ -98,11 +130,11 @@ nav .signin:hover{transform:translateY(-1px)}
   font-size:13.5px;font-weight:500;padding:11px 20px;border-radius:999px;
   transition:transform .3s;cursor:pointer;
 }
-.cta:hover::before{opacity:1;filter:blur(12px);bottom:-9px}
+.cta:hover::before{opacity:.85;filter:blur(14px);bottom:-9px}
 .cta:hover a{transform:translateY(-1px)}
 .scroll-hint{
   position:absolute;left:50%;bottom:calc(clamp(28px,6vh,64px) + 52px);transform:translateX(-50%);
-  z-index:4;color:var(--faint);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  z-index:4;color:var(--faint);font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
   animation:bob 2.4s ease-in-out infinite;cursor:pointer;user-select:none;
 }
 @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
@@ -123,11 +155,30 @@ nav .signin:hover{transform:translateY(-1px)}
 
 /* ---------- sections ---------- */
 section.panel{padding:clamp(70px,9vw,120px) clamp(20px,6vw,80px);max-width:1180px;margin:0 auto}
-section.panel .kicker{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:14px}
+section.panel .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+section.panel .kicker .num{color:var(--accent);font-weight:500}
+section.panel .kicker::after{content:"";flex:1;height:1px;background:var(--line2);max-width:120px}
 section.panel h2{font-weight:500;letter-spacing:-.03em;line-height:1.08;font-size:clamp(28px,3vw,44px);max-width:560px}
-section.panel .lede{margin-top:14px;color:var(--sub);font-size:15px;line-height:1.55;max-width:460px}
+section.panel .lede{margin-top:16px;color:var(--sub);font-size:clamp(15.5px,1.15vw,17.5px);line-height:1.6;max-width:500px}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
+
+/* word-by-word heading reveal */
+h2.reveal{opacity:1;transform:none;transition:none}
+h2.reveal .hw{display:inline-block;opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.3,1)}
+h2.reveal.in .hw{opacity:1;transform:none}
+
+/* hero cascade after typing */
+.anim .copy p,.anim .copy .cta{opacity:0;transform:translateY(12px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1)}
+.anim .copy p.in,.anim .copy .cta.in{opacity:1;transform:none}
+
+/* logo row stagger */
+.anim .logos .logo{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.3,1),color .25s}
+.anim .logos .logo.in{opacity:1;transform:none}
+.anim .logos .logo.in:hover{transform:translateY(-2px)}
+
+/* scroll progress hairline */
+.progress{position:fixed;top:0;left:0;width:100%;height:2px;transform:scaleX(0);transform-origin:0 50%;background:var(--ink);opacity:.8;z-index:70;pointer-events:none;will-change:transform}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:44px}
 .card{
@@ -137,7 +188,8 @@ section.panel .lede{margin-top:14px;color:var(--sub);font-size:15px;line-height:
 .card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.2);border-color:var(--border-h)}
 .card .ico{width:34px;height:34px;border-radius:10px;background:var(--pill-bg);color:var(--pill-fg);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
 .card h3{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px}
-.card p{font-size:13.5px;line-height:1.5;color:var(--sub)}
+.card p{font-size:13.5px;line-height:1.55;color:var(--sub)}
+.card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:block}
 
 .market{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:44px}
 .tile{
@@ -145,37 +197,75 @@ section.panel .lede{margin-top:14px;color:var(--sub);font-size:15px;line-height:
   cursor:pointer;transition:transform .3s,box-shadow .3s,border-color .3s;
 }
 .tile:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.2);border-color:var(--border-h)}
-.tile .bar{height:3px;width:34px;border-radius:2px;background:var(--ink);margin-bottom:16px;transition:width .3s}
+.tile .bar{height:3px;width:0;border-radius:2px;background:var(--accent);margin-bottom:16px;transition:width .75s cubic-bezier(.2,.7,.3,1)}
+.tile.in .bar{width:34px}
 .tile:hover .bar{width:56px}
 .tile .name{font-weight:600;font-size:15px;letter-spacing:-.01em}
-.tile .meta{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6}
+.tile .meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--mute);margin-top:10px;line-height:1.7}
 
-.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:44px}
-.quote{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
-.quote p{font-size:14.5px;line-height:1.55;color:var(--sub)}
-.quote .who{margin-top:18px;display:flex;align-items:center;gap:10px}
-.quote .av{width:34px;height:34px;border-radius:50%;background:var(--pill-bg);color:var(--pill-fg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
-.quote .who span{font-size:13px;color:var(--sub)}
-
-.res-list{margin-top:40px;border-top:1px solid var(--line2)}
+.res-list{margin-top:44px;border-top:1px solid var(--line2)}
 .res-row{
-  display:flex;align-items:center;justify-content:space-between;gap:16px;
-  padding:22px 4px;border-bottom:1px solid var(--line2);cursor:pointer;
+  display:grid;grid-template-columns:52px 1fr auto auto;align-items:start;gap:20px;
+  padding:26px 4px;border-bottom:1px solid var(--line2);cursor:pointer;
   transition:padding-left .25s,background .25s;
+  user-select:text;
 }
 .res-row:hover{padding-left:14px;background:var(--hover)}
+.res-row .idx{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--faint);padding-top:4px;transition:color .25s}
+.res-row:hover .idx{color:var(--accent)}
 .res-row .t{font-weight:500;font-size:16px;letter-spacing:-.01em}
-.res-row .d{font-size:13px;color:var(--sub);margin-top:3px}
-.res-row .arrow{color:var(--faint);transition:transform .25s,color .25s;flex-shrink:0}
-.res-row:hover .arrow{transform:translateX(5px);color:var(--ink)}
+.res-row .stack{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-top:7px;line-height:1.7}
+.res-row .gh{
+  display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--mute);text-decoration:none;padding-bottom:2px;
+  border-bottom:1px solid var(--line2);
+  transition:color .25s,border-color .25s;
+}
+.res-row .gh:hover{color:var(--accent);border-color:var(--accent)}
+.res-row .gh svg{flex:none}
+.res-row .d{font-size:13.5px;color:var(--sub);margin-top:10px;line-height:1.55;max-width:620px}
+.res-row .d .more{display:none}
+.res-row.open .d .more{display:inline}
+.res-row .d .ell{display:inline}
+.res-row.open .d .ell{display:none}
+.res-row .hl{display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2);max-width:620px}
+.res-row.open .hl{display:block}
+.res-row .hl-t{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.res-row .hl ul{list-style:none;display:grid;gap:7px}
+.res-row .hl li{position:relative;padding-left:16px;font-size:13px;line-height:1.5;color:var(--sub)}
+.res-row .hl li::before{content:"";position:absolute;left:0;top:.55em;width:5px;height:1px;background:var(--accent)}
+.res-row .toggle{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--faint);background:none;border:none;cursor:pointer;padding:4px 0;font-weight:400;
+  transition:color .25s;align-self:start;white-space:nowrap;
+}
+.res-row:hover .toggle,.res-row.open .toggle{color:var(--ink)}
+.res-row .arrow{color:var(--faint);transition:transform .25s,color .25s;align-self:start;padding-top:2px;line-height:1}
+.res-row:hover .arrow{transform:translateX(5px);color:var(--accent)}
+
+/* ---------- learning timeline ---------- */
+.timeline{margin-top:44px;position:relative;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:4px;top:8px;bottom:8px;width:1px;background:var(--line2)}
+.tl-item{position:relative;padding:0 0 34px 0}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{
+  content:"";position:absolute;left:-26px;top:7px;width:9px;height:9px;border-radius:50%;
+  background:var(--bg);border:1px solid var(--faint);transition:border-color .3s,background .3s;
+}
+.tl-item.now::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tl-item .when{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.tl-item.now .when{color:var(--accent)}
+.tl-item h3{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:7px}
+.tl-item p{font-size:14px;line-height:1.55;color:var(--sub);max-width:520px}
 
 /* ---------- footer ---------- */
 footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;max-width:1180px;margin:0 auto}
 .foot-grid{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between}
-.foot-col h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:14px;font-weight:500}
+.foot-col h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:14px;font-weight:400}
 .foot-col a{display:block;color:var(--link);text-decoration:none;font-size:13.5px;padding:5px 0;cursor:pointer;transition:color .2s}
 .foot-col a:hover{color:var(--ink)}
-.foot-note{margin-top:44px;color:var(--faint);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.foot-note{margin-top:44px;color:var(--faint);font-size:11.5px;font-family:var(--mono);letter-spacing:.04em;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
 /* ---------- modal ---------- */
 .modal-back{
@@ -185,8 +275,9 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
 .modal-back.open{display:flex;animation:fade .25s}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .modal{
-  background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:38px 34px;max-width:400px;width:100%;
+  background:var(--card);border:1px solid var(--border-h);border-radius:22px;padding:38px 34px;max-width:400px;width:100%;
   position:relative;animation:pop .3s cubic-bezier(.2,.9,.3,1.2);text-align:center;
+  box-shadow:0 28px 70px var(--shadow),0 2px 8px var(--shadow);
 }
 @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 .modal h3{font-weight:600;font-size:20px;letter-spacing:-.02em;margin-bottom:8px}
@@ -198,7 +289,13 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
   color:var(--sub);text-decoration:none;font-size:14px;font-weight:500;
   transition:transform .25s,border-color .25s,box-shadow .25s;
 }
-.modal .soc:hover{transform:translateY(-2px);border-color:var(--border-h);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.modal .soc:hover{transform:translateY(-2px);border-color:var(--border-h);box-shadow:0 10px 26px var(--shadow)}
+.modal-back.open .modal .soc{animation:socIn .5s cubic-bezier(.2,.7,.3,1) both}
+.modal-back.open .modal .soc:nth-child(1){animation-delay:.05s}
+.modal-back.open .modal .soc:nth-child(2){animation-delay:.11s}
+.modal-back.open .modal .soc:nth-child(3){animation-delay:.17s}
+.modal-back.open .modal .soc:nth-child(4){animation-delay:.23s}
+@keyframes socIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .modal .soc .si{width:30px;height:30px;border-radius:9px;background:var(--pill-bg);color:var(--pill-fg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .modal .soc .sh{display:flex;flex-direction:column;line-height:1.25}
 .modal .soc .sh b{font-weight:600;font-size:13.5px;color:var(--ink)}
@@ -209,8 +306,70 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
   position:absolute;top:14px;right:14px;background:none;border:none;cursor:pointer;
   font-size:18px;color:#9a9a9a;padding:6px;line-height:1;transition:color .2s;
 }
-.modal .x:hover{color:#111}
-.modal .fine{font-size:11px;color:var(--faint);margin-top:14px}
+.modal .x:hover{color:var(--ink)}
+.modal .fine{font-size:11px;color:var(--faint);margin-top:16px;line-height:1.5}
+
+/* ---------- contact block ---------- */
+.contact-grid{
+  display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(30px,4.5vw,64px);
+  margin-top:clamp(36px,4vw,52px);align-items:start;
+}
+.avail{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:20px;
+}
+.avail .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 var(--accent-soft)}
+  70%{box-shadow:0 0 0 7px rgba(0,0,0,0)}
+  100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}
+}
+.facts{margin:0;border-top:1px solid var(--line2)}
+.facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--line2)}
+.facts dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);flex:none}
+.facts dd{margin:0;font-size:13.5px;color:var(--ink);text-align:right}
+
+.mail-card{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;
+  background:var(--accent-soft);border:1px solid var(--accent);
+  transition:transform .25s,box-shadow .25s;
+}
+.mail-card:hover{transform:translateY(-2px);box-shadow:0 12px 30px var(--shadow)}
+.mail-card .mi{
+  width:38px;height:38px;border-radius:11px;background:var(--accent);color:var(--bg);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mail-card .mb{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mail-card .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.mail-card .addr{
+  font-family:var(--mono);font-size:13px;color:var(--ink);text-decoration:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  border-bottom:1px solid transparent;transition:border-color .2s;
+}
+.mail-card .addr:hover{border-color:var(--accent)}
+.copy-btn{
+  margin-left:auto;flex-shrink:0;cursor:pointer;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:999px;
+  padding:6px 12px;transition:background .2s,color .2s;
+}
+.copy-btn:hover{background:var(--accent);color:var(--bg)}
+.copy-btn:focus-visible{outline-offset:3px;border-radius:999px}
+
+.soc-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:20px 0 10px}
+.soc-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.soc-tile{
+  display:flex;flex-direction:column;align-items:center;gap:9px;padding:16px 10px;border-radius:14px;
+  background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--sub);
+  transition:transform .25s,border-color .25s,box-shadow .25s,color .25s;
+}
+.soc-tile:hover{transform:translateY(-3px);border-color:var(--border-h);box-shadow:0 10px 24px var(--shadow);color:var(--ink)}
+.soc-tile .ti{width:32px;height:32px;border-radius:10px;background:var(--pill-bg);color:var(--pill-fg);display:flex;align-items:center;justify-content:center}
+.soc-tile .tn{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
 
 /* toast */
 .toast{
@@ -221,12 +380,20 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 @media (max-width:760px){
+  .res-row{grid-template-columns:36px 1fr;gap:14px}
+  .res-row .toggle{grid-column:2;justify-self:start;margin-top:4px}
+  .res-row .arrow{display:none}
   nav{justify-content:space-between;padding:22px 18px 0}
   nav a.link{display:none}
   .burger{display:block}
   .copy{top:20%}
   .logos{gap:14px 24px;font-size:13px}
   .scroll-hint{display:none}
+  .contact-grid{grid-template-columns:1fr;gap:32px}
+  .mail-card{padding:14px;gap:11px}
+  .mail-card .addr{font-size:11.5px}
+  .mail-card .mi{width:34px;height:34px}
+  .copy-btn{padding:6px 10px;font-size:9px}
 }
 </style>
 </head>
@@ -277,7 +444,7 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
 </section>
 
 <section class="panel" id="about">
-  <div class="kicker reveal">About</div>
+  <div class="kicker reveal"><span class="num">01</span> About</div>
   <h2 class="reveal">I like cybersecurity stuff.</h2>
   <p class="lede reveal">I'm a 4th-year Information Technology student specialising in security. My focus is to know more about cybersecurity and its applications. I'm eager to know more about other fields, and I'm always looking to expand my knowledge.</p>
   <div class="cards">
@@ -288,7 +455,7 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
 </section>
 
 <section class="panel" id="skills">
-  <div class="kicker reveal">Skills</div>
+  <div class="kicker reveal"><span class="num">02</span> Skills</div>
   <h2 class="reveal">The toolkit I'm building on.</h2>
   <p class="lede reveal">A working set, not a wall of logos. Each of these I've used in Creating Sites, Learning and Projects.</p>
   <div class="market">
@@ -300,31 +467,69 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
 </section>
 
 <section class="panel" id="projects">
-  <div class="kicker reveal">Projects</div>
+  <div class="kicker reveal"><span class="num">03</span> Projects</div>
   <h2 class="reveal">Side Projects, Come up and Solutions.</h2>
   <div class="res-list">
-    <div class="res-row reveal" data-toast="Opening: Home security lab write-up…"><div><div class="t">Mobile App - Hiram</div><div class="d">Designed and built a cross-platform debt-tracking app (Expo/React Native + TypeScript front end with a custom REST API and MySQL database) that lets users manage money owed to them. Tracking debtors, debts, due dates, and partial payments, with dashboard analytics for outstanding, overdue, and collected amounts.</div></div><span class="arrow">→</span></div>
-    <div class="res-row reveal" data-toast="Opening: Web vulnerability assessment…"><div><div class="t">Web vulnerability assessment</div><div class="d">A full OWASP Top 10 pass against a deliberately vulnerable app, with remediation notes.</div></div><span class="arrow">→</span></div>
-    <div class="res-row reveal" data-toast="Opening: Log analysis pipeline…"><div><div class="t">Windows cleaning - Software</div><div class="d">Built a lightweight Windows disk-cleanup utility in C# / .NET 10 spanning a WPF desktop app (MVVM) and a command-line tool (`wclean`) over a single shared core engine. Implemented safe, selective deletion of temp files with a centralized `PathGuard` that blocks path-traversal and symlink-escape attacks, plus scheduling via Windows Task Scheduler. Covered by a 130-case xUnit test suite.</div></div><span class="arrow">→</span></div>
-    <div class="res-row reveal" data-toast="Opening: Phishing awareness module…"><div><div class="t">NBA Prediction - ML Application</div><div class="d">Built a ML application that predicts NBA game outcomes using XGBoost, served end-to-end via a FastAPI backend and a Next.js + Tailwind CSS frontend. Architected a complete data pipeline that ingests real NBA statistics from stats.nba.com into PostgreSQL.</div></div><span class="arrow">→</span></div>
+    <div class="res-row reveal"><div class="idx">01</div><div><div class="t">Webalizer Threat Triage — VirusTotal URL &amp; Domain Analysis API</div><div class="stack">Python · FastAPI · Pydantic v2 · SQLAlchemy 2.0 · PostgreSQL · Alembic · Celery · Redis · Docker · VirusTotal API v3 · Prometheus · Playwright · pytest</div><a class="gh" href="https://github.com/SneakySep/webalizer-threat-triage" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a><div class="d">A production-oriented URL and domain threat-triage platform that turns VirusTotal API v3 data into fast, normalized risk reports and plain-language verdicts<span class="ell">…</span><span class="more">. Async FastAPI endpoints submit scans, poll task status, and list, retrieve or delete stored reports. Celery and Redis handle background processing, caching, deduplication and rate limiting; PostgreSQL with SQLAlchemy 2.0 stores reports durably and Alembic manages migrations. To protect VirusTotal quota I built a 24-hour Redis result cache, in-flight request deduplication, a shared Redis token bucket, per-key scan limits, a force-refresh cooldown and exponential backoff for 429/5xx responses. Reports carry verdicts, confidence levels, risk scores, engine statistics, detections, categories and DNS records, and a dependency-free browser UI adds evidence drill-down, server-backed history, shareable permalinks and JSON export.</span></div><div class="hl"><span class="hl-t">Engineering highlights</span><ul><li>Retry-safe scan orchestration with persisted VirusTotal analysis IDs</li><li>Idempotent report persistence and scheduled retention pruning via Celery beat</li><li>Paginated report history with filtering, deletion, permalinks and cache invalidation</li><li>Security headers, strict CSP, request IDs, and optional labelled API keys with per-key limits</li><li>Prometheus metrics for HTTP traffic, latency and scan outcomes</li><li>Safe error handling for invalid targets, malformed requests, auth failures, quota exhaustion and upstream outages</li><li>Async API and worker database sessions with connection pooling</li><li>Docker Compose stack for API, worker, beat, PostgreSQL, Redis and migrations</li><li>100+ automated tests, including PostgreSQL/Redis integration and Playwright browser suites</li><li>GitHub Actions CI on Python 3.11 and 3.12, with CodeQL and Dependabot</li></ul></div></div><button class="toggle" aria-expanded="false">Read</button><span class="arrow">→</span></div>
+    <div class="res-row reveal"><div class="idx">02</div><div><div class="t">SAST Scanner: OWASP Top 10 Security Testing Platform</div><div class="stack">Next.js 14 · TypeScript · Tailwind CSS · Python 3.11 · FastAPI · SQLite · Semgrep · Docker Compose · pytest</div><a class="gh" href="https://github.com/SneakySep/OWASP-TOP-10---System-Scanner" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a><div class="d">A full-stack Static Application Security Testing platform that scans source code for OWASP Top 10 vulnerabilities and turns raw findings into prioritized, actionable fixes<span class="ell">…</span><span class="more">. Drop in a project folder, a mix of files, or a .zip archive. The backend runs Semgrep's OWASP Top 10 ruleset, groups results by OWASP category, and enriches every finding with severity, code context and step-by-step remediation guidance. Security-first by design: original uploads are never modified, suggested fixes are review-first, and unsupported rulesets are rejected.</span></div><div class="hl"><span class="hl-t">Highlights</span><ul><li>Rule-aware auto-fix engine for SQL injection, command injection, weak hashing, XSS, open redirects and SSRF, with confidence levels and export as a fixed-code archive or a git-applicable unified patch</li><li>Scan history with baseline diffing, showing exactly which findings are new, fixed or unchanged between runs</li><li>SARIF 2.1.0 export for GitHub code scanning and other security tooling</li><li>Built-in browsable OWASP remediation knowledge base</li><li>Hardened upload pipeline: extension, size and ZIP magic-byte validation, zip-bomb guards, isolated per-scan temp directories, guaranteed cleanup, and a non-root container</li><li>Responsive dashboard with dark mode plus dedicated history, scan-detail and remediation pages</li><li>Test suite covers autofix rules, upload validation, history and baseline logic, and SARIF/patch output</li></ul></div></div><button class="toggle" aria-expanded="false">Read</button><span class="arrow">→</span></div>
+    <div class="res-row reveal"><div class="idx">03</div><div><div class="t">Mobile App - Hiram</div><div class="stack">Expo · React Native · TypeScript · REST · MySQL</div><a class="gh" href="https://github.com/SneakySep/Mobile-App---Hiram" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a><div class="d">Cross-platform debt-tracking app: track debtors, debts, due dates and partial payments, with dashboard analytics for outstanding, overdue and collected amounts<span class="ell">…</span><span class="more">. Built end to end, from the custom REST API and MySQL schema through to the mobile client.</span></div></div><button class="toggle" aria-expanded="false">Read</button><span class="arrow">→</span></div>
+    <div class="res-row reveal"><div class="idx">04</div><div><div class="t">Windows cleaning - Software</div><div class="stack">C# · .NET 10 · WPF · MVVM · xUnit</div><a class="gh" href="https://github.com/SneakySep/Microsoft-Software---System-Cleaner" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a><div class="d">A Windows disk-cleanup utility: WPF desktop app and a `wclean` CLI over one shared core engine, with a PathGuard that blocks path-traversal and symlink-escape attacks<span class="ell">…</span><span class="more">. Scheduling runs through Windows Task Scheduler, and the engine is covered by a 130-case xUnit suite.</span></div></div><button class="toggle" aria-expanded="false">Read</button><span class="arrow">→</span></div>
+    <div class="res-row reveal"><div class="idx">05</div><div><div class="t">PaLaro — NBA Game Prediction Platform</div><div class="stack">Python · XGBoost · Pandas · FastAPI · PostgreSQL · SQLAlchemy · Next.js · React · TypeScript · Tailwind CSS · TanStack Query · Docker</div><a class="gh" href="https://github.com/SneakySep/PaLaro" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a><div class="d">A full-stack NBA prediction platform that turns historical game data into explainable game forecasts<span class="ell">…</span><span class="more">. Trained an XGBoost model on 3,800+ NBA games using rolling team form, rest and contextual features, then validated it with walk-forward testing: 64.0% accuracy across six folds and +9.2 percentage points over the always-pick-home baseline.</span></div><div class="hl"><span class="hl-t">Highlights</span><ul><li>FastAPI + PostgreSQL backend serving upcoming predictions, feature-level explanations, filtered game archives, season-aware team profiles and paginated results</li><li>Responsive Next.js 16 / React 19 / TypeScript frontend with a 1440px dashboard, three-column prediction cards, win-probability visualizations, a searchable 30-team logo directory, sticky filter rail, command palette, dark mode, and accessible drawer/tab interactions</li><li>Automated API tests and a GitHub Actions CI pipeline covering backend lint/tests plus frontend lint, typecheck and production builds</li></ul></div></div><button class="toggle" aria-expanded="false">Read</button><span class="arrow">→</span></div>
   </div>
 </section>
 
 <section class="panel" id="learning">
-  <div class="kicker reveal">Learning</div>
+  <div class="kicker reveal"><span class="num">04</span> Learning</div>
   <h2 class="reveal">Always mid-study on something.</h2>
-  <div class="quotes">
-    <div class="quote reveal"><p>Currently working through building security related web applications — building the blue-team muscle to match the red.</p><div class="who"><div class="av">SC</div><span>Security Construction · in progress</span></div></div>
-    <div class="quote reveal"><p>Coursework capstone: Built the security of the Web application.</p><div class="who"><div class="av">CS</div><span>Capstone · this semester</span></div></div>
-    <div class="quote reveal"><p>Next certification target: Security Related Certification, scheduled once the capstone is done.</p><div class="who"><div class="av">S+</div><span>Security · planned</span></div></div>
+  <div class="timeline">
+    <div class="tl-item now reveal"><div class="when">In progress</div><h3>Security Construction</h3><p>Currently working through building security related web applications — building the blue-team muscle to match the red.</p></div>
+    <div class="tl-item now reveal"><div class="when">This semester</div><h3>Capstone</h3><p>Coursework capstone: Built the security of the Web application.</p></div>
+    <div class="tl-item reveal"><div class="when">Planned</div><h3>Security certification</h3><p>Next certification target: Security Related Certification, scheduled once the capstone is done.</p></div>
   </div>
 </section>
 
 <section class="panel" id="contact">
-  <div class="kicker reveal">Contact</div>
+  <div class="kicker reveal"><span class="num">05</span> Contact</div>
   <h2 class="reveal">Let's talk security.</h2>
   <p class="lede reveal">Open to internships, junior security roles, and other interesting IT related roles. The fastest way to reach me is email; I read everything.</p>
-  <div class="cta" style="margin-top:36px"><a data-modal>Get in touch</a></div>
+
+  <div class="contact-grid">
+    <div class="reveal">
+      <span class="avail"><span class="dot" aria-hidden="true"></span>Open to internships</span>
+      <dl class="facts">
+        <div><dt>Location</dt><dd>Philippines · GMT+8</dd></div>
+        <div><dt>Reply time</dt><dd>Within a day</dd></div>
+        <div><dt>Focus</dt><dd>Security &amp; web development</dd></div>
+      </dl>
+    </div>
+
+    <div class="reveal">
+      <div class="mail-card">
+        <span class="mi" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M1 4h18v12H1zm2 2v8h14V6zm1.5 1.2L10 11l5.5-3.8.9 1.3L10 13.2 3.6 8.5z"/></svg></span>
+        <span class="mb">
+          <span class="lbl">Email · fastest</span>
+          <a class="addr" href="mailto:cavaneyrojosephberganio@gmail.com">cavaneyrojosephberganio@gmail.com</a>
+        </span>
+        <button class="copy-btn" type="button" data-copy="cavaneyrojosephberganio@gmail.com">Copy</button>
+      </div>
+
+      <div class="soc-label">Elsewhere</div>
+      <div class="soc-row">
+        <a class="soc-tile" href="https://www.linkedin.com/in/joseph-cavaneyro-ab7b13448/" target="_blank" rel="noopener noreferrer">
+          <span class="ti" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 110-4.13 2.06 2.06 0 010 4.13zm1.78 13.02H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg></span>
+          <span class="tn">LinkedIn</span>
+        </a>
+        <a class="soc-tile" href="https://github.com/SneakySep" target="_blank" rel="noopener noreferrer">
+          <span class="ti" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></span>
+          <span class="tn">GitHub</span>
+        </a>
+        <a class="soc-tile" href="https://www.facebook.com/Lowkey.Monkey" target="_blank" rel="noopener noreferrer">
+          <span class="ti" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></span>
+          <span class="tn">Facebook</span>
+        </a>
+      </div>
+    </div>
+  </div>
 </section>
 
 <footer id="footer">
@@ -343,14 +548,15 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
     </div>
     <div class="foot-col">
       <h4>Contact</h4>
-      <a data-goto="cavaneyrojosephberganio@gmail.com">Get in touch</a>
-      <a data-toast="https://github.com/SneakySep">GitHub</a>
-      <a data-toast="https://www.facebook.com/Lowkey.Monkey">Facebook</a>
+      <a data-goto="#contact">Get in touch</a>
+      <a href="https://github.com/SneakySep" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/joseph-cavaneyro-ab7b13448/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://www.facebook.com/Lowkey.Monkey" target="_blank" rel="noopener noreferrer">Facebook</a>
     </div>
     <div class="foot-col">
       <h4>Elsewhere</h4>
-      <a data-toast="You checked here. Thanks!">Coming Soon!</a>
-      <a data-toast="You checked here. Thanks!">Coming Soon!</a>
+      <a href="mailto:cavaneyrojosephberganio@gmail.com">Email me</a>
+      <a data-goto="#projects">All projects</a>
       <a data-toast="You checked here. Thanks!">Coming Soon!</a>
     </div>
   </div>
@@ -368,16 +574,28 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
         <span class="sh"><b>Email</b><span>cavaneyrojosephberganio@gmail.com</span></span>
         <span class="arr">→</span>
       </a>
-      <a class="soc" href="#" data-toast="https://github.com/SneakySep">
+      <a class="soc" href="https://www.linkedin.com/in/joseph-cavaneyro-ab7b13448/" target="_blank" rel="noopener noreferrer">
+        <span class="si"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 110-4.13 2.06 2.06 0 010 4.13zm1.78 13.02H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg></span>
+        <span class="sh"><b>LinkedIn</b><span>Experience and professional profile</span></span>
+        <span class="arr">→</span>
+      </a>
+      <a class="soc" href="https://github.com/SneakySep" target="_blank" rel="noopener noreferrer">
         <span class="si"><svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1a9 9 0 00-2.85 17.55c.45.08.62-.2.62-.44v-1.7c-2.5.55-3.03-1.06-3.03-1.06-.41-1.04-1-1.32-1-1.32-.82-.56.06-.55.06-.55.9.06 1.38.93 1.38.93.8 1.38 2.11.98 2.63.75.08-.58.31-.98.57-1.2-2-.23-4.1-1-4.1-4.45 0-.98.35-1.79.93-2.42-.1-.23-.4-1.15.09-2.4 0 0 .75-.24 2.47.92a8.5 8.5 0 014.5 0c1.71-1.16 2.46-.92 2.46-.92.49 1.25.19 2.17.1 2.4.58.63.92 1.44.92 2.42 0 3.47-2.1 4.22-4.11 4.44.32.28.61.83.61 1.68v2.5c0 .24.16.53.62.44A9 9 0 0010 1z"/></svg></span>
         <span class="sh"><b>GitHub</b><span>Code, projects and write-ups</span></span>
         <span class="arr">→</span>
       </a>
+      <a class="soc" href="https://www.facebook.com/Lowkey.Monkey" target="_blank" rel="noopener noreferrer">
+        <span class="si"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></span>
+        <span class="sh"><b>Facebook</b><span>Day-to-day and updates</span></span>
+        <span class="arr">→</span>
+      </a>
     </div>
-    <div class="fine">Links open in a new tab once real URLs are added.</div>
+    <div class="fine">Based in the Philippines · replies within a day.</div>
   </div>
 </div>
 
+
+<div class="progress" id="progress"></div>
 
 <div class="toast" id="toast"></div>
 
@@ -564,6 +782,13 @@ function render(rawT){
         if(d2 < RAD*RAD){
           var f = Math.sqrt(d2)/RAD;
           v *= 0.15 + 0.85*f*f;
+        } else {
+          /* halo: a warm ring of dots around the cursor hole */
+          var dcur = Math.sqrt(d2);
+          var ringF = 1 - Math.min(1, Math.abs(dcur - 132)/74);
+          if(ringF > 0){
+            v = Math.min(1, v + ringF*0.42*(0.72 + 0.28*Math.sin(rawT*4.2)));
+          }
         }
       }
 
@@ -647,7 +872,9 @@ function toast(msg){
 }
 
 function goTo(sel){
-  var el = document.querySelector(sel);
+  if(!sel) return;
+  var el = null;
+  try{ el = document.querySelector(sel); }catch(err){ el = null; }
   if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
   mmenu.classList.remove("open");
   burger.classList.remove("open");
@@ -665,6 +892,36 @@ document.querySelectorAll("[data-goto]").forEach(function(el){
 });
 document.querySelectorAll("[data-toast]").forEach(function(el){
   el.addEventListener("click", function(){ toast(el.getAttribute("data-toast")); });
+});
+
+/* copy email to clipboard, falling back to a hidden textarea */
+document.querySelectorAll("[data-copy]").forEach(function(btn){
+  var original = btn.textContent;
+  btn.addEventListener("click", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    var text = btn.getAttribute("data-copy");
+    function done(ok){
+      btn.textContent = ok ? "Copied" : "Copy failed";
+      toast(ok ? "Email copied to clipboard." : "Couldn't copy — select it manually.");
+      setTimeout(function(){ btn.textContent = original; }, 1800);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+      return;
+    }
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      done(ok);
+    }catch(err){ done(false); }
+  });
 });
 
 /* modal */
@@ -693,6 +950,216 @@ window.addEventListener("scroll", function(){
   navLinks.forEach(function(l, idx){ l.classList.toggle("active", idx === current); });
 }, {passive:true});
 
+/* ---------- hero typing ---------- */
+(function typeHero(){
+  var h1 = document.querySelector(".copy h1");
+  if(!h1) return;
+  var lines = h1.querySelectorAll(".l1,.l2");
+  if(!lines.length) return;
+
+  h1.classList.add("typing");
+  var chars = [];
+
+  Array.prototype.forEach.call(lines, function(line){
+    var words = line.textContent.trim().split(/\s+/);
+    line.textContent = "";
+    words.forEach(function(word, wi){
+      var w = document.createElement("span");
+      w.className = "w";
+      for(var i = 0; i < word.length; i++){
+        var c = document.createElement("span");
+        c.className = "ch";
+        c.textContent = word.charAt(i);
+        w.appendChild(c);
+        chars.push(c);
+      }
+      line.appendChild(w);
+      if(wi < words.length - 1) line.appendChild(document.createTextNode(" "));
+    });
+  });
+
+  /* cascade the subline + CTA once the headline settles */
+  var copyP = document.querySelector(".copy p");
+  var copyCta = document.querySelector(".copy .cta");
+  var cascaded = false;
+  function cascade(){
+    if(cascaded) return;
+    cascaded = true;
+    if(copyP) setTimeout(function(){ copyP.classList.add("in"); }, 120);
+    if(copyCta) setTimeout(function(){ copyCta.classList.add("in"); }, 260);
+  }
+
+  /* no reduced-motion bail-out: the typing loop always runs */
+  if(!chars.length){
+    cascade();
+    return;
+  }
+
+  var caret = document.createElement("span");
+  caret.className = "type-caret live";
+  h1.appendChild(caret);
+
+  var current = null;
+  function placeCaret(el){
+    if(!el) return;
+    current = el;
+    var hr = h1.getBoundingClientRect(), cr = el.getBoundingClientRect();
+    caret.style.left = (cr.right - hr.left) + "px";
+    caret.style.top = (cr.top - hr.top) + "px";
+    caret.style.height = cr.height + "px";
+  }
+
+  function placeCaretAtStart(){
+    var el = chars[0];
+    if(!el) return;
+    current = el;
+    var hr = h1.getBoundingClientRect(), cr = el.getBoundingClientRect();
+    caret.style.left = (cr.left - hr.left) + "px";
+    caret.style.top = (cr.top - hr.top) + "px";
+    caret.style.height = cr.height + "px";
+  }
+
+  var i = 0;
+  var HOLD = 2600;   /* ms the finished line sits before erasing */
+  var REST = 700;    /* ms of empty line before retyping */
+
+  function typeNext(){
+    if(i >= chars.length){
+      caret.classList.add("blink");
+      setTimeout(eraseNext, HOLD);
+      return;
+    }
+    caret.classList.remove("blink");
+    var c = chars[i];
+    c.classList.add("on");
+    placeCaret(c);
+    i++;
+    if(i === chars.length) cascade();
+
+    var delay = 48 + Math.random() * 42;
+    var next = chars[i];
+    if(next){
+      if(next.parentNode.parentNode !== c.parentNode.parentNode) delay = 320;
+      else if(next.parentNode !== c.parentNode) delay += 70;
+    }
+    setTimeout(typeNext, delay);
+  }
+
+  function eraseNext(){
+    if(i <= 0){
+      placeCaretAtStart();
+      caret.classList.add("blink");
+      setTimeout(typeNext, REST);
+      return;
+    }
+    caret.classList.remove("blink");
+    i--;
+    chars[i].classList.remove("on");
+    if(i > 0) placeCaret(chars[i-1]);
+    else placeCaretAtStart();
+    setTimeout(eraseNext, 22 + Math.random() * 18);
+  }
+
+  window.addEventListener("resize", function(){
+    if(current) placeCaret(current);
+    else placeCaretAtStart();
+  });
+  setTimeout(typeNext, 420);
+})();
+
+/* ---------- word-by-word heading reveal ---------- */
+(function splitHeadings(){
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("section.panel h2.reveal").forEach(function(h){
+    var words = h.textContent.trim().split(/\s+/);
+    h.textContent = "";
+    words.forEach(function(word, wi){
+      var s = document.createElement("span");
+      s.className = "hw";
+      s.textContent = word;
+      if(!reduce) s.style.transitionDelay = (wi * 55) + "ms";
+      h.appendChild(s);
+      if(wi < words.length - 1) h.appendChild(document.createTextNode(" "));
+    });
+  });
+})();
+
+/* ---------- logo row stagger ---------- */
+(function staggerLogos(){
+  var logos = document.querySelectorAll(".logos .logo");
+  if(!logos.length) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){
+    logos.forEach(function(l){ l.classList.add("in"); });
+    return;
+  }
+  var lo = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var idx = Array.prototype.indexOf.call(logos, en.target);
+      setTimeout(function(){ en.target.classList.add("in"); }, idx * 70);
+      lo.unobserve(en.target);
+    });
+  }, {threshold:.2});
+  logos.forEach(function(l){ lo.observe(l); });
+})();
+
+/* ---------- scroll progress hairline ---------- */
+(function progressBar(){
+  var bar = document.getElementById("progress");
+  if(!bar) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ bar.style.display = "none"; return; }
+  var ticking = false;
+  function update(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bar.style.transform = "scaleX(" + p + ")";
+    ticking = false;
+  }
+  window.addEventListener("scroll", function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(update); }
+  }, {passive:true});
+  window.addEventListener("resize", update);
+  update();
+})();
+
+/* ---------- project rows: expand / collapse ---------- */
+(function projectRows(){
+  document.querySelectorAll(".res-row").forEach(function(row){
+    var btn = row.querySelector(".toggle");
+    if(!btn) return;
+    function setOpen(open){
+      row.classList.toggle("open", open);
+      btn.textContent = open ? "Close" : "Read";
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function flip(){ setOpen(!row.classList.contains("open")); }
+
+    /* the whole row toggles, not just the Read button */
+    row.addEventListener("click", function(e){
+      if(e.target.closest && e.target.closest("a")) return;
+      if(window.getSelection && String(window.getSelection()).length) return;
+      flip();
+    });
+    btn.addEventListener("click", function(e){
+      e.stopPropagation();
+      flip();
+    });
+
+    row.setAttribute("tabindex", "0");
+    row.setAttribute("role", "button");
+    row.addEventListener("keydown", function(e){
+      if(e.target !== row) return;
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        flip();
+      }
+    });
+    setOpen(false);
+  });
+})();
+
 /* reveal on scroll */
 var io = new IntersectionObserver(function(entries){
   entries.forEach(function(en){
@@ -700,6 +1167,23 @@ var io = new IntersectionObserver(function(entries){
   });
 },{threshold:.15});
 document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+/* skill tile bars draw in when the tile is seen */
+(function tileBars(){
+  var tiles = document.querySelectorAll(".tile");
+  if(!tiles.length) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ tiles.forEach(function(t){ t.classList.add("in"); }); return; }
+  var to = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var idx = Array.prototype.indexOf.call(tiles, en.target);
+      setTimeout(function(){ en.target.classList.add("in"); }, idx * 90);
+      to.unobserve(en.target);
+    });
+  }, {threshold:.35});
+  tiles.forEach(function(t){ to.observe(t); });
+})();
 })();
 </script>
 </body>
