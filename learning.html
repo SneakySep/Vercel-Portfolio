@@ -72,7 +72,7 @@
 <section class="panel writeups" id="notes">
   <div class="kicker reveal"><span class="num">Notes</span> Write-ups</div>
   <h2 class="reveal">What I learned building the projects.</h2>
-  <p class="lede reveal">Three short notes on decisions that mattered — and the trade-offs behind them.</p>
+  <p class="lede reveal">Four short notes on decisions that mattered — and the trade-offs behind them.</p>
   <div class="writeup-grid">
     <article class="writeup reveal" id="note-sast">
       <span class="tag">AppSec · SAST Scanner</span>
@@ -94,6 +94,13 @@
       <p>A cleanup tool deletes files, so every path is untrusted input. PathGuard canonicalizes each target, rejects traversal sequences, resolves symlinks and checks that the final path stays inside an allowlisted root before anything is removed.</p>
       <p>The engine is covered by a 130-case xUnit suite, including the cases that are easy to forget: junctions, relative paths, and files that change between validation and deletion. Destructive features need deny-by-default behaviour and tests that try to break them.</p>
       <a class="writeup-link" href="projects.html#windows-cleaner">See Windows Cleaner <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="writeup reveal" id="note-bittern">
+      <span class="tag">Computer vision · BITTERN</span>
+      <h3>Gate before you alert</h3>
+      <p>An object detector is a suggestion engine, not a verdict. A single frame can turn a bush into a person or lose someone behind a fence. BITTERN only reports a threat after the same ByteTrack identity stays inside an ROI polygon for five consecutive processed frames. One-frame false positives never reach the database, the evidence recorder or the alert channel.</p>
+      <p>The gate also shapes the alert policy. Cooldowns are keyed on camera, class and track, so a lingering person alerts once; a suppressed duplicate never extends the cooldown and mutes the camera indefinitely. If ByteTrack temporarily drops an ID, an IoU fallback keeps the temporal identity alive. Evidence is written only after confirmation, which keeps the expensive JPEG/MP4 path off the hot loop.</p>
+      <a class="writeup-link" href="projects.html#bittern">See BITTERN <span aria-hidden="true">→</span></a>
     </article>
   </div>
 </section>
