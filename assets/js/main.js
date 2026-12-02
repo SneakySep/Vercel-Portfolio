@@ -1,0 +1,534 @@
+/* Shared behaviour for every page. */
+(function(){
+"use strict";
+
+/* ---------- theme (dark mode) ---------- */
+var themeBtn = document.getElementById("themeBtn");
+var themePath = document.getElementById("themePath");
+var themeMeta = document.querySelector('meta[name="theme-color"]');
+var MOON = "M10 2a8 8 0 108 8 6.5 6.5 0 01-8-8z";
+var SUN = "M10 4a6 6 0 100 12 6 6 0 000-12zm0-3h1v3h-1zm0 15h1v3h-1zM3.5 3.5l.9.9L3.1 5.7l-.9-.9zM15.6 15.6l.9.9-1.3 1.3-.9-.9zM1 9.5h3v1H1zM16 9.5h3v1h-3zM3.5 16.5l.9-.9 1.3 1.3-.9.9zM15.6 4.4l.9-.9 1.3 1.3-.9.9z";
+
+function isDark(){ return document.documentElement.getAttribute("data-theme") === "dark"; }
+function applyTheme(dark){
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  if(themePath) themePath.setAttribute("d", dark ? SUN : MOON);
+  if(themeBtn) themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+  if(themeMeta) themeMeta.setAttribute("content", dark ? "#0f0f0e" : "#f7f7f5");
+  try{ localStorage.setItem("theme", dark ? "dark" : "light"); }catch(e){}
+}
+applyTheme(isDark());
+if(themeBtn){
+  themeBtn.addEventListener("click", function(){ applyTheme(!isDark()); });
+}
+
+/* ---------- fixed nav background ---------- */
+var navEl = document.getElementById("nav");
+function onScroll(){
+  if(navEl) navEl.classList.toggle("scrolled", window.scrollY > 24);
+}
+window.addEventListener("scroll", onScroll, {passive:true});
+onScroll();
+
+/* ---------- mobile menu ---------- */
+var burger = document.getElementById("burger");
+var mmenu = document.getElementById("mmenu");
+if(burger && mmenu){
+  function closeMenu(){
+    mmenu.classList.remove("open");
+    burger.classList.remove("open");
+    burger.setAttribute("aria-expanded", "false");
+  }
+  burger.addEventListener("click", function(){
+    var open = mmenu.classList.toggle("open");
+    burger.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  mmenu.querySelectorAll("a").forEach(function(a){
+    a.addEventListener("click", closeMenu);
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") closeMenu();
+  });
+  document.addEventListener("click", function(e){
+    if(!mmenu.classList.contains("open")) return;
+    if(mmenu.contains(e.target) || burger.contains(e.target)) return;
+    closeMenu();
+  });
+}
+
+/* ---------- toast ---------- */
+var toastEl = document.getElementById("toast"), toastTimer;
+function toast(msg){
+  if(!toastEl) return;
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+}
+document.querySelectorAll("[data-toast]").forEach(function(el){
+  el.addEventListener("click", function(){ toast(el.getAttribute("data-toast")); });
+});
+
+/* ---------- copy email to clipboard ---------- */
+document.querySelectorAll("[data-copy]").forEach(function(btn){
+  var original = btn.textContent;
+  btn.addEventListener("click", function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    var text = btn.getAttribute("data-copy");
+    function done(ok){
+      btn.textContent = ok ? "Copied" : "Copy failed";
+      toast(ok ? "Email copied to clipboard." : "Couldn't copy — select it manually.");
+      setTimeout(function(){ btn.textContent = original; }, 1800);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+      return;
+    }
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      done(ok);
+    }catch(err){ done(false); }
+  });
+});
+
+/* ---------- contact form: compose an email locally ---------- */
+(function contactForm(){
+  var form = document.getElementById("contactForm");
+  if(!form) return;
+  var status = document.getElementById("formStatus");
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!form.checkValidity()){ form.reportValidity(); return; }
+    var name = (document.getElementById("cf-name") || {}).value || "";
+    var email = (document.getElementById("cf-email") || {}).value || "";
+    var topic = (document.getElementById("cf-topic") || {}).value || "Portfolio enquiry";
+    var message = (document.getElementById("cf-message") || {}).value || "";
+    var subject = "Portfolio enquiry — " + topic;
+    var body = "Name: " + name + "\nEmail: " + email + "\n\n" + message;
+    var href = "mailto:cavaneyrojosephberganio@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    if(status) status.textContent = "Opening your email app…";
+    window.location.href = href;
+    setTimeout(function(){
+      if(status) status.textContent = "If nothing opened, use the email address above.";
+    }, 2200);
+  });
+})();
+
+/* ---------- resume modal ---------- */
+var mback = document.getElementById("mback");
+var mclose = document.getElementById("mclose");
+var pdfFrame = document.getElementById("pdfFrame");
+var lastFocus = null;
+var pageRegions = null;
+
+function setPageInert(on){
+  if(!pageRegions){
+    pageRegions = document.querySelectorAll("body > :not(#mback):not(#cmdk):not(.progress):not(.toast)");
+  }
+  pageRegions.forEach(function(el){ el.inert = on; });
+}
+function openResume(){
+  if(!mback) return;
+  lastFocus = document.activeElement;
+  if(pdfFrame && !pdfFrame.getAttribute("src")){
+    pdfFrame.setAttribute("src", pdfFrame.getAttribute("data-src"));
+  }
+  mback.classList.add("open");
+  mback.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+  setPageInert(true);
+  if(mclose) setTimeout(function(){ mclose.focus(); }, 40);
+}
+function closeResume(){
+  if(!mback || !mback.classList.contains("open")) return;
+  mback.classList.remove("open");
+  mback.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+  setPageInert(false);
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+document.querySelectorAll("[data-resume]").forEach(function(el){
+  el.addEventListener("click", function(e){ e.preventDefault(); openResume(); });
+});
+if(mclose) mclose.addEventListener("click", closeResume);
+if(mback) mback.addEventListener("click", function(e){ if(e.target === mback) closeResume(); });
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape"){ closeResume(); return; }
+  if(e.key !== "Tab" || !mback || !mback.classList.contains("open")) return;
+  var f = mback.querySelectorAll('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])');
+  if(!f.length) return;
+  var first = f[0], last = f[f.length-1];
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
+
+/* ---------- word-by-word heading reveal ---------- */
+
+(function splitHeadings(){
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("section.panel h1.reveal, section.panel h2.reveal").forEach(function(h){
+    var words = h.textContent.trim().split(/\s+/);
+    h.textContent = "";
+    words.forEach(function(word, wi){
+      var s = document.createElement("span");
+      s.className = "hw";
+      s.textContent = word;
+      if(!reduce) s.style.transitionDelay = (wi * 55) + "ms";
+      h.appendChild(s);
+      if(wi < words.length - 1) h.appendChild(document.createTextNode(" "));
+    });
+  });
+})();
+
+/* ---------- scroll progress hairline ---------- */
+(function progressBar(){
+  var bar = document.getElementById("progress");
+  if(!bar) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ bar.style.display = "none"; return; }
+  var ticking = false;
+  function update(){
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    bar.style.transform = "scaleX(" + p + ")";
+    ticking = false;
+  }
+  window.addEventListener("scroll", function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(update); }
+  }, {passive:true});
+  window.addEventListener("resize", update);
+  update();
+})();
+
+/* ---------- project rows: native <details> disclosure ---------- */
+(function projectRows(){
+  document.querySelectorAll("details.res-row").forEach(function(row){
+    var label = row.querySelector(".toggle");
+    function setLabel(){
+      if(label) label.textContent = row.open ? "Close" : "Read";
+    }
+    row.addEventListener("toggle", setLabel);
+    setLabel();
+  });
+})();
+
+/* open a project when linked directly, e.g. projects.html#webalizer */
+function openHashedProject(){
+  try{
+    var el = location.hash ? document.querySelector(location.hash) : null;
+    if(el && el.matches && el.matches("details.res-row")) el.open = true;
+  }catch(e){}
+}
+openHashedProject();
+window.addEventListener("hashchange", openHashedProject);
+
+/* ---------- project filters ---------- */
+(function projectFilters(){
+  var buttons = document.querySelectorAll(".filter");
+  var rows = document.querySelectorAll("details.res-row");
+  var status = document.getElementById("filterStatus");
+  if(!buttons.length || !rows.length) return;
+  var labels = {all:"all", security:"security", web:"web", mobile:"mobile", desktop:"desktop", ml:"machine learning"};
+  function apply(filter){
+    var shown = 0;
+    rows.forEach(function(row){
+      var tags = (row.getAttribute("data-tags") || "").split(/\s+/);
+      var show = filter === "all" || tags.indexOf(filter) !== -1;
+      row.hidden = !show;
+      if(!show && row.open) row.open = false;
+      if(show) shown++;
+    });
+    buttons.forEach(function(b){
+      var on = b.getAttribute("data-filter") === filter;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if(status){
+      status.textContent = filter === "all"
+        ? "Showing all " + shown + " projects."
+        : "Showing " + shown + " project" + (shown === 1 ? "" : "s") + " tagged " + labels[filter] + ".";
+    }
+  }
+  buttons.forEach(function(b){
+    b.addEventListener("click", function(){ apply(b.getAttribute("data-filter")); });
+  });
+})();
+
+/* reveal on scroll */
+var io = new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(!en.isIntersecting) return;
+    var parent = en.target.parentNode;
+    var idx = parent ? Array.prototype.indexOf.call(parent.children, en.target) : 0;
+    var delay = Math.min(idx * 55, 220);
+    if(delay) en.target.style.transitionDelay = delay + "ms";
+    en.target.classList.add("in");
+    if(delay){
+      setTimeout(function(){ en.target.style.transitionDelay = ""; }, 900 + delay);
+    }
+    io.unobserve(en.target);
+  });
+},{threshold:.15});
+document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+/* pointer spotlight on cards */
+if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+  document.querySelectorAll(".card,.tile,.pcard").forEach(function(el){
+    el.addEventListener("pointermove", function(e){
+      var r = el.getBoundingClientRect();
+      el.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
+      el.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
+    });
+  });
+}
+
+/* skill tile bars draw in when the tile is seen */
+(function tileBars(){
+  var tiles = document.querySelectorAll(".tile");
+  if(!tiles.length) return;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ tiles.forEach(function(t){ t.classList.add("in"); }); return; }
+  var to = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      var idx = Array.prototype.indexOf.call(tiles, en.target);
+      setTimeout(function(){ en.target.classList.add("in"); }, idx * 90);
+      to.unobserve(en.target);
+    });
+  }, {threshold:.35});
+  tiles.forEach(function(t){ to.observe(t); });
+})();
+
+/* ---------- command palette ---------- */
+(function commandPalette(){
+  var nav = document.getElementById("nav");
+  if(!nav) return;
+
+  var trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "cmdk-trigger";
+  trigger.setAttribute("aria-label", "Open quick navigation (Control K)");
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.innerHTML = '<span aria-hidden="true">⌘</span>K';
+  var theme = document.getElementById("themeBtn");
+  if(theme && theme.parentNode === nav) nav.insertBefore(trigger, theme);
+  else nav.appendChild(trigger);
+
+  var dlg = document.createElement("dialog");
+  dlg.className = "cmdk";
+  dlg.id = "cmdk";
+  dlg.setAttribute("aria-label", "Quick navigation");
+  dlg.innerHTML = '<div class="cmdk-box">' +
+    '<input class="cmdk-input" id="cmdkInput" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to a page or action…" role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list">' +
+    '<ul class="cmdk-list" id="cmdkList" role="listbox" aria-label="Commands"></ul>' +
+    '<div class="cmdk-empty" id="cmdkEmpty" hidden>No matches.</div>' +
+    '<div class="cmdk-foot"><span>↑ ↓ move · Enter run · Esc close</span><button type="button" class="cmdk-close" id="cmdkClose" aria-label="Close quick navigation">Close ✕</button></div>' +
+    '</div>';
+  document.body.appendChild(dlg);
+
+  var input = document.getElementById("cmdkInput");
+  var list = document.getElementById("cmdkList");
+  var empty = document.getElementById("cmdkEmpty");
+  var filtered = [];
+  var active = 0;
+
+  function downloadCV(){
+    var a = document.createElement("a");
+    a.href = "resume.pdf";
+    a.download = "Joseph-B-Cavaneyro-Resume.pdf";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  function openExternal(url){
+    var a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  function copyEmail(){
+    var email = "cavaneyrojosephberganio@gmail.com";
+    function done(ok){ toast(ok ? "Email copied to clipboard." : "Couldn't copy — select it manually."); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(email).then(function(){ done(true); }, function(){ done(false); });
+      return;
+    }
+    try{
+      var ta = document.createElement("textarea");
+      ta.value = email;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      done(ok);
+    }catch(err){ done(false); }
+  }
+
+  var commands = [
+    {label:"Home", hint:"index.html", run:function(){ dlg.close(); location.href = "index.html"; }},
+    {label:"About", hint:"Who I am", run:function(){ dlg.close(); location.href = "about.html"; }},
+    {label:"Skills", hint:"Toolkit", run:function(){ dlg.close(); location.href = "skills.html"; }},
+    {label:"Projects", hint:"Selected work", run:function(){ dlg.close(); location.href = "projects.html"; }},
+    {label:"Learning", hint:"Study + notes", run:function(){ dlg.close(); location.href = "learning.html"; }},
+    {label:"Contact", hint:"Get in touch", run:function(){ dlg.close(); location.href = "contact.html"; }},
+    {label:"Open resume", hint:"PDF viewer", run:function(){ dlg.close(); var el = document.querySelector("[data-resume]"); if(el) el.click(); }},
+    {label:"Toggle theme", hint:"Light / dark", run:function(){ dlg.close(); if(themeBtn) themeBtn.click(); }},
+    {label:"Copy email", hint:"Clipboard", run:function(){ dlg.close(); copyEmail(); }},
+    {label:"Download CV", hint:"PDF", run:function(){ dlg.close(); downloadCV(); }},
+    {label:"GitHub", hint:"External", run:function(){ dlg.close(); openExternal("https://github.com/SneakySep"); }},
+    {label:"LinkedIn", hint:"External", run:function(){ dlg.close(); openExternal("https://www.linkedin.com/in/joseph-cavaneyro-ab7b13448/"); }}
+  ];
+
+  function setActive(idx){
+    if(!filtered.length){
+      input.removeAttribute("aria-activedescendant");
+      return;
+    }
+    active = (idx + filtered.length) % filtered.length;
+    Array.prototype.forEach.call(list.children, function(li, i){
+      li.setAttribute("aria-selected", i === active ? "true" : "false");
+    });
+    input.setAttribute("aria-activedescendant", "cmdk-item-" + active);
+    var el = list.children[active];
+    if(el && el.scrollIntoView) el.scrollIntoView({block:"nearest"});
+  }
+
+  function render(query){
+    var q = (query || "").trim().toLowerCase();
+    filtered = commands.filter(function(c){
+      return (c.label + " " + c.hint).toLowerCase().indexOf(q) !== -1;
+    });
+    list.innerHTML = "";
+    filtered.forEach(function(c, idx){
+      var li = document.createElement("li");
+      li.className = "cmdk-item";
+      li.id = "cmdk-item-" + idx;
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", "false");
+      var label = document.createElement("span");
+      label.textContent = c.label;
+      var hint = document.createElement("span");
+      hint.className = "k";
+      hint.textContent = c.hint;
+      li.appendChild(label);
+      li.appendChild(hint);
+      li.addEventListener("click", function(){ c.run(); });
+      li.addEventListener("pointermove", function(){ setActive(idx); });
+      list.appendChild(li);
+    });
+    empty.hidden = filtered.length > 0;
+    setActive(0);
+  }
+
+  function openPalette(){
+    if(dlg.open) return;
+    dlg.showModal();
+    input.setAttribute("aria-expanded", "true");
+    input.value = "";
+    render("");
+    input.focus();
+  }
+
+  trigger.addEventListener("click", openPalette);
+  input.addEventListener("input", function(){ render(input.value); });
+  input.addEventListener("keydown", function(e){
+    if(e.key === "ArrowDown"){ e.preventDefault(); setActive(active + 1); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); setActive(active - 1); }
+    else if(e.key === "Enter"){
+      e.preventDefault();
+      var cmd = filtered[active];
+      if(cmd) cmd.run();
+    }
+  });
+  var closeBtn = document.getElementById("cmdkClose");
+  if(closeBtn) closeBtn.addEventListener("click", function(){ dlg.close(); });
+  dlg.addEventListener("click", function(e){ if(e.target === dlg) dlg.close(); });
+  dlg.addEventListener("close", function(){
+    input.setAttribute("aria-expanded", "false");
+    trigger.focus();
+  });
+  document.addEventListener("keydown", function(e){
+    if((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")){
+      e.preventDefault();
+      openPalette();
+    }
+  });
+
+  var footNote = document.querySelector(".foot-note");
+  if(footNote){
+    var quick = document.createElement("button");
+    quick.type = "button";
+    quick.className = "cmdk-link";
+    quick.innerHTML = 'Quick nav <kbd>⌘K</kbd>';
+    quick.addEventListener("click", openPalette);
+    footNote.appendChild(quick);
+  }
+})();
+
+/* ---------- count-up stats ---------- */
+(function countUp(){
+  var nums = document.querySelectorAll(".stats strong:not([data-static])");
+  if(!nums.length) return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function animate(el){
+    var text = el.textContent.trim();
+    var m = text.match(/^(\d+(?:\.\d+)?)(.*)$/);
+    if(!m) return;
+    var target = parseFloat(m[1]);
+    var suffix = m[2];
+    var decimals = (m[1].split(".")[1] || "").length;
+    var start = null;
+    function step(ts){
+      if(start === null) start = ts;
+      var p = Math.min(1, (ts - start) / 700);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(decimals) + suffix;
+      if(p < 1) requestAnimationFrame(step);
+      else el.textContent = text;
+    }
+    requestAnimationFrame(step);
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting) return;
+      animate(en.target);
+      io.unobserve(en.target);
+    });
+  }, {threshold:.6});
+  nums.forEach(function(el){ io.observe(el); });
+})();
+
+/* ---------- magnetic primary CTA ---------- */
+(function magneticCta(){
+  var cta = document.querySelector(".copy .cta");
+  var link = cta ? cta.querySelector("a") : null;
+  if(!cta || !link) return;
+  if(!window.matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cta.addEventListener("pointermove", function(e){
+    var r = link.getBoundingClientRect();
+    var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+    var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+    link.style.setProperty("--mag-x", (dx * 5).toFixed(2) + "px");
+    link.style.setProperty("--mag-y", (dy * 4).toFixed(2) + "px");
+  });
+  cta.addEventListener("pointerleave", function(){
+    link.style.removeProperty("--mag-x");
+    link.style.removeProperty("--mag-y");
+  });
+})();
+})();

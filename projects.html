@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — Joseph B. Cavaneyro (J._seph)</title>
+<meta name="description" content="Security and software projects including threat triage, SAST scanning and prediction.">
+<meta name="theme-color" content="#f7f7f5">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="J._seph">
+<meta property="og:title" content="Projects — Joseph B. Cavaneyro (J._seph)">
+<meta property="og:description" content="Security and software projects including threat triage, SAST scanning and prediction.">
+<meta property="og:url" content="https://vercel-portfolio-pi-three.vercel.app/projects.html">
+<meta property="og:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="J._seph — Securing the Digital World.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Projects — Joseph B. Cavaneyro (J._seph)">
+<meta name="twitter:description" content="Security and software projects including threat triage, SAST scanning and prediction.">
+<meta name="twitter:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png">
+<link rel="canonical" href="https://vercel-portfolio-pi-three.vercel.app/projects.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23111' d='M10 0h4v13c0 3-2 5-5 5s-5-2-5-5h4c0 1 1 2 1 2s1 0 1-2V0z'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<nav id="nav">
+  <a class="brand" href="index.html" aria-label="J._seph — home">
+    <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M10 0h4v13c0 3-2 5-5 5s-5-2-5-5h4c0 1 1 2 1 2s1 0 1-2V0z"/></svg>
+    J._seph
+  </a>
+    <a class="link" href="about.html">About</a>
+    <a class="link" href="skills.html">Skills</a>
+    <a class="link active" href="projects.html" aria-current="page">Projects</a>
+    <a class="link" href="learning.html">Learning</a>
+    <a class="link" href="contact.html">Contact</a>
+  <a class="signin" href="resume.pdf" data-resume>Resume</a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
+  <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
+    <svg id="themeIcon" width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path id="themePath" d="M10 2a8 8 0 108 8 6.5 6.5 0 01-8-8z"/></svg>
+  </button>
+</nav>
+<div class="mobile-menu" id="mmenu">
+  <a href="about.html">About</a>
+  <a href="skills.html">Skills</a>
+  <a href="projects.html" aria-current="page">Projects</a>
+  <a href="learning.html">Learning</a>
+  <a href="contact.html">Contact</a>
+  <a href="resume.pdf" data-resume>Resume</a>
+</div>
+
+<main id="main">
+<section class="panel" id="projects">
+  <div class="kicker reveal"><span class="num">03</span> Projects</div>
+  <h1 class="reveal">Selected projects, built end to end.</h1>
+  <p class="lede reveal">Five projects spanning threat intelligence, application security, mobile, desktop and machine learning.</p>
+  <div class="res-list">
+    <div class="filters reveal" role="group" aria-label="Filter projects">
+      <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All <span>5</span></button>
+      <button type="button" class="filter" data-filter="security" aria-pressed="false">Security <span>3</span></button>
+      <button type="button" class="filter" data-filter="web" aria-pressed="false">Web <span>4</span></button>
+      <button type="button" class="filter" data-filter="mobile" aria-pressed="false">Mobile <span>1</span></button>
+      <button type="button" class="filter" data-filter="desktop" aria-pressed="false">Desktop <span>1</span></button>
+      <button type="button" class="filter" data-filter="ml" aria-pressed="false">ML <span>1</span></button>
+    </div>
+    <p class="filter-status" id="filterStatus" role="status" aria-live="polite">Showing all 5 projects.</p>
+    <details class="res-row reveal" id="webalizer" name="project" data-tags="security web"><summary class="res-sum"><span class="idx">01</span><span class="res-head"><h2 class="t">Webalizer Threat Triage — VirusTotal URL &amp; Domain Analysis API</h2><span class="stack">Python · FastAPI · Pydantic v2 · SQLAlchemy 2.0 · PostgreSQL · Alembic · Celery · Redis · Docker · VirusTotal API v3 · Prometheus · Playwright · pytest</span><span class="metric">100+ tests</span><a class="gh" href="https://github.com/SneakySep/webalizer-threat-triage" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a></span><span class="toggle">Read</span><span class="arrow" aria-hidden="true">→</span></summary><div class="res-body"><p class="proj-meta">Nov 2026 · Solo developer · Security tooling</p><div class="d">A production-oriented URL and domain threat-triage platform that turns VirusTotal API v3 data into fast, normalized risk reports and plain-language verdicts. Async FastAPI endpoints submit scans, poll task status, and list, retrieve or delete stored reports. Celery and Redis handle background processing, caching, deduplication and rate limiting; PostgreSQL with SQLAlchemy 2.0 stores reports durably and Alembic manages migrations. To protect VirusTotal quota I built a 24-hour Redis result cache, in-flight request deduplication, a shared Redis token bucket, per-key scan limits, a force-refresh cooldown and exponential backoff for 429/5xx responses. Reports carry verdicts, confidence levels, risk scores, engine statistics, detections, categories and DNS records, and a dependency-free browser UI adds evidence drill-down, server-backed history, shareable permalinks and JSON export.</div><div class="hl"><span class="hl-t">Engineering highlights</span><ul><li>Retry-safe scan orchestration with persisted VirusTotal analysis IDs</li><li>Idempotent report persistence and scheduled retention pruning via Celery beat</li><li>Paginated report history with filtering, deletion, permalinks and cache invalidation</li><li>Security headers, strict CSP, request IDs, and optional labelled API keys with per-key limits</li><li>Prometheus metrics for HTTP traffic, latency and scan outcomes</li><li>Safe error handling for invalid targets, malformed requests, auth failures, quota exhaustion and upstream outages</li><li>Async API and worker database sessions with connection pooling</li><li>Docker Compose stack for API, worker, beat, PostgreSQL, Redis and migrations</li><li>100+ automated tests, including PostgreSQL/Redis integration and Playwright browser suites</li><li>GitHub Actions CI on Python 3.11 and 3.12, with CodeQL and Dependabot</li></ul></div></div></details>
+    <details class="res-row reveal" id="sast-scanner" name="project" data-tags="security web"><summary class="res-sum"><span class="idx">02</span><span class="res-head"><h2 class="t">SAST Scanner: OWASP Top 10 Security Testing Platform</h2><span class="stack">Next.js 14 · TypeScript · Tailwind CSS · Python 3.11 · FastAPI · SQLite · Semgrep · Docker Compose · pytest</span><span class="metric">6 fix classes</span><a class="gh" href="https://github.com/SneakySep/OWASP-TOP-10---System-Scanner" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a></span><span class="toggle">Read</span><span class="arrow" aria-hidden="true">→</span></summary><div class="res-body"><p class="proj-meta">Nov 2026 · Solo developer · Application security</p><div class="d">A full-stack Static Application Security Testing platform that scans source code for OWASP Top 10 vulnerabilities and turns raw findings into prioritized, actionable fixes. Drop in a project folder, a mix of files, or a .zip archive. The backend runs Semgrep's OWASP Top 10 ruleset, groups results by OWASP category, and enriches every finding with severity, code context and step-by-step remediation guidance. Security-first by design: original uploads are never modified, suggested fixes are review-first, and unsupported rulesets are rejected.</div><div class="hl"><span class="hl-t">Highlights</span><ul><li>Rule-aware auto-fix engine for SQL injection, command injection, weak hashing, XSS, open redirects and SSRF, with confidence levels and export as a fixed-code archive or a git-applicable unified patch</li><li>Scan history with baseline diffing, showing exactly which findings are new, fixed or unchanged between runs</li><li>SARIF 2.1.0 export for GitHub code scanning and other security tooling</li><li>Built-in browsable OWASP remediation knowledge base</li><li>Hardened upload pipeline: extension, size and ZIP magic-byte validation, zip-bomb guards, isolated per-scan temp directories, guaranteed cleanup, and a non-root container</li><li>Responsive dashboard with dark mode plus dedicated history, scan-detail and remediation pages</li><li>Test suite covers autofix rules, upload validation, history and baseline logic, and SARIF/patch output</li></ul></div></div></details>
+    <details class="res-row reveal" id="hiram" name="project" data-tags="mobile web"><summary class="res-sum"><span class="idx">03</span><span class="res-head"><h2 class="t">Hiram — Debt Tracking App</h2><span class="stack">Expo · React Native · TypeScript · REST · MySQL</span><span class="metric">REST + MySQL</span><a class="gh" href="https://github.com/SneakySep/Mobile-App---Hiram" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a></span><span class="toggle">Read</span><span class="arrow" aria-hidden="true">→</span></summary><div class="res-body"><p class="proj-meta">Sep–Nov 2026 · Solo developer · Mobile app</p><div class="d">Cross-platform debt-tracking app: track debtors, debts, due dates and partial payments, with dashboard analytics for outstanding, overdue and collected amounts. Built end to end, from the custom REST API and MySQL schema through to the mobile client.</div><div class="hl"><span class="hl-t">Highlights</span><ul><li>Custom REST API and MySQL schema designed end to end</li><li>Dashboard analytics for outstanding, overdue and collected amounts</li><li>Cross-platform Expo / React Native client</li></ul></div></div></details>
+    <details class="res-row reveal" id="windows-cleaner" name="project" data-tags="desktop security"><summary class="res-sum"><span class="idx">04</span><span class="res-head"><h2 class="t">Windows Cleaner — Disk Cleanup Utility</h2><span class="stack">C# · .NET 10 · WPF · MVVM · xUnit</span><span class="metric">130 tests</span><a class="gh" href="https://github.com/SneakySep/Microsoft-Software---System-Cleaner" target="_blank" rel="noopener noreferrer"><svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 012-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>View on GitHub<span aria-hidden="true">↗</span></a></span><span class="toggle">Read</span><span class="arrow" aria-hidden="true">→</span></summary><div class="res-body"><p class="proj-meta">Nov 2026 · Solo developer · Desktop security</p><div class="d">A Windows disk-cleanup utility: WPF desktop app and a <code>wclean</code> CLI over one shared core engine, with a PathGuard that blocks path-traversal and symlink-escape attacks. Scheduling runs through Windows Task Scheduler, and the engine is covered by a 130-case xUnit suite.</div><div class="hl"><span class="hl-t">Highlights</span><ul><li>Shared core engine behind both the WPF app and the <code>wclean</code> CLI</li><li>PathGuard blocks path-traversal and symlink-escape attacks</li><li>130-case xUnit suite and Windows Task Scheduler integration</li></ul></div></div></details>
+    <details class="res-row reveal" id="palaro" name="project" data-tags="web ml"><summary class="res-sum"><span class="idx">05</span><span class="res-head"><h2 class="t">PaLaro — NBA Game Prediction Platform</h2><span class="stack">Python · XGBoost · Pandas · FastAPI · PostgreSQL · SQLAlchemy · Next.js · React · TypeScript · Tailwind CSS · TanStack Query · Docker</span><span class="metric">64.0% accuracy</span><span class="gh gh-static">Case study</span></span><span class="toggle">Read</span><span class="arrow" aria-hidden="true">→</span></summary><div class="res-body"><p class="proj-meta">2026 · Solo developer · Machine learning · Source available on request</p><div class="d">A full-stack NBA prediction platform that turns historical game data into explainable game forecasts. Trained an XGBoost model on 3,800+ NBA games using rolling team form, rest and contextual features, then validated it with walk-forward testing: 64.0% accuracy across six folds and +9.2 percentage points over the always-pick-home baseline.</div><div class="hl"><span class="hl-t">Highlights</span><ul><li>FastAPI + PostgreSQL backend serving upcoming predictions, feature-level explanations, filtered game archives, season-aware team profiles and paginated results</li><li>Responsive Next.js 16 / React 19 / TypeScript frontend with a 1440px dashboard, three-column prediction cards, win-probability visualizations, a searchable 30-team logo directory, sticky filter rail, command palette, dark mode, and accessible drawer/tab interactions</li><li>Automated API tests and a GitHub Actions CI pipeline covering backend lint/tests plus frontend lint, typecheck and production builds</li></ul></div></div></details>
+  </div>
+</section>
+</main>
+
+<footer id="footer">
+  <nav class="foot-grid" aria-label="Footer">
+    <div class="foot-col">
+      <p class="foot-label">Portfolio</p>
+      <a href="about.html">About</a>
+      <a href="skills.html">Skills</a>
+      <a href="projects.html">Projects</a>
+    </div>
+    <div class="foot-col">
+      <p class="foot-label">Learning</p>
+      <a href="learning.html">Current study</a>
+      <button type="button" class="foot-toast" data-toast="Currently pursuing a Bachelor of Science in Information Technology at Bestlink College of the Philippines.">BSIT Student</button>
+      <button type="button" class="foot-toast" data-toast="Focusing on security and web development.">Security</button>
+    </div>
+    <div class="foot-col">
+      <p class="foot-label">Contact</p>
+      <a href="contact.html">Get in touch</a>
+      <a href="https://github.com/SneakySep" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/joseph-cavaneyro-ab7b13448/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://www.facebook.com/Lowkey.Monkey" target="_blank" rel="noopener noreferrer">Facebook</a>
+    </div>
+    <div class="foot-col">
+      <p class="foot-label">Elsewhere</p>
+      <a href="mailto:cavaneyrojosephberganio@gmail.com">Email me</a>
+      <a href="projects.html">All projects</a>
+      <a href="resume.pdf" data-resume>Resume</a>
+    </div>
+  </nav>
+  <div class="foot-note"><span>© 2026 Joseph B. Cavaneyro (J._seph) · Built with curiosity.</span><span>Securing the digital world.</span></div>
+</footer>
+
+<div class="modal-back" id="mback" aria-hidden="true">
+  <div class="modal resume-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="rm-head">
+      <div>
+        <h3 id="mtitle">Resume</h3>
+        <p class="rm-sub">Joseph B. Cavaneyro · IT &amp; security</p>
+      </div>
+      <div class="rm-actions">
+        <a class="rm-btn" href="resume.pdf" target="_blank" rel="noopener">Open in new tab ↗</a>
+        <a class="rm-btn solid" href="resume.pdf" download>Download</a>
+        <button class="x" id="mclose" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="rm-body">
+      <iframe id="pdfFrame" title="Joseph B. Cavaneyro — resume PDF" data-src="resume.pdf"></iframe>
+      <div class="rm-fallback">Preview not showing? <a href="resume.pdf" target="_blank" rel="noopener">Open the resume PDF</a>.</div>
+    </div>
+  </div>
+</div>
+
+<div class="progress" id="progress"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

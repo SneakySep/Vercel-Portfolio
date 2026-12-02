@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning — Joseph B. Cavaneyro (J._seph)</title>
+<meta name="description" content="Current study, certifications and notes from building security projects.">
+<meta name="theme-color" content="#f7f7f5">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="J._seph">
+<meta property="og:title" content="Learning — Joseph B. Cavaneyro (J._seph)">
+<meta property="og:description" content="Current study, certifications and notes from building security projects.">
+<meta property="og:url" content="https://vercel-portfolio-pi-three.vercel.app/learning.html">
+<meta property="og:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="J._seph — Securing the Digital World.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Learning — Joseph B. Cavaneyro (J._seph)">
+<meta name="twitter:description" content="Current study, certifications and notes from building security projects.">
+<meta name="twitter:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png">
+<link rel="canonical" href="https://vercel-portfolio-pi-three.vercel.app/learning.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23111' d='M10 0h4v13c0 3-2 5-5 5s-5-2-5-5h4c0 1 1 2 1 2s1 0 1-2V0z'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to content</a>
+<nav id="nav">
+  <a class="brand" href="index.html" aria-label="J._seph — home">
+    <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M10 0h4v13c0 3-2 5-5 5s-5-2-5-5h4c0 1 1 2 1 2s1 0 1-2V0z"/></svg>
+    J._seph
+  </a>
+    <a class="link" href="about.html">About</a>
+    <a class="link" href="skills.html">Skills</a>
+    <a class="link" href="projects.html">Projects</a>
+    <a class="link active" href="learning.html" aria-current="page">Learning</a>
+    <a class="link" href="contact.html">Contact</a>
+  <a class="signin" href="resume.pdf" data-resume>Resume</a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
+  <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
+    <svg id="themeIcon" width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path id="themePath" d="M10 2a8 8 0 108 8 6.5 6.5 0 01-8-8z"/></svg>
+  </button>
+</nav>
+<div class="mobile-menu" id="mmenu">
+  <a href="about.html">About</a>
+  <a href="skills.html">Skills</a>
+  <a href="projects.html">Projects</a>
+  <a href="learning.html" aria-current="page">Learning</a>
+  <a href="contact.html">Contact</a>
+  <a href="resume.pdf" data-resume>Resume</a>
+</div>
+
+<main id="main">
+<section class="panel" id="learning">
+  <div class="kicker reveal"><span class="num">04</span> Learning</div>
+  <h1 class="reveal">Always mid-study on something.</h1>
+  <p class="lede reveal">Formal study, certifications and the notes I keep while building. The goal is simple: understand the attack well enough to defend against it.</p>
+  <div class="timeline">
+    <div class="tl-item now reveal"><div class="when">2023 — Present</div><h3>BSIT · Bestlink College of the Philippines</h3><p>Bachelor of Science in Information Technology, focusing on information security. Currently in my fourth year.</p></div>
+    <div class="tl-item now reveal"><div class="when">This semester</div><h3>Capstone: web application security</h3><p>Building and hardening a web application end to end — threat modeling, secure defaults and verification.</p></div>
+    <div class="tl-item reveal"><div class="when">Completed</div><h3>Introduction to Cybersecurity</h3><p>Foundational security concepts: common attack vectors, risk and preventive defence measures.</p></div>
+    <div class="tl-item reveal"><div class="when">Completed</div><h3>Cybersecurity Awareness</h3><p>Social engineering defence, data protection and safe operating practices.</p></div>
+    <div class="tl-item reveal"><div class="when">Next target</div><h3>CompTIA Security+</h3><p>Planned after the capstone. The goal is to validate the blue-team fundamentals I already use in projects.</p></div>
+  </div>
+</section>
+
+<section class="panel writeups" id="notes">
+  <div class="kicker reveal"><span class="num">Notes</span> Write-ups</div>
+  <h2 class="reveal">What I learned building the projects.</h2>
+  <p class="lede reveal">Three short notes on decisions that mattered — and the trade-offs behind them.</p>
+  <div class="writeup-grid">
+    <article class="writeup reveal" id="note-sast">
+      <span class="tag">AppSec · SAST Scanner</span>
+      <h3>Auto-fix is a proposal, not a rewrite</h3>
+      <p>The scanner's job is to make a fix easy to review, not to silently change someone's code. Every suggested patch is generated as a diff or a fixed-code archive, and the original upload is never modified. That constraint shaped the pipeline: findings are grouped by OWASP category, each fix carries a confidence level, and the user decides whether to apply it.</p>
+      <p>The same idea applies to reporting. Results can leave as SARIF 2.1.0 for GitHub code scanning, or as a unified patch that fits a normal Git review. Security tooling earns trust by showing its work.</p>
+      <a class="writeup-link" href="projects.html#sast-scanner">See the SAST Scanner <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="writeup reveal" id="note-webalizer">
+      <span class="tag">Threat intel · Webalizer</span>
+      <h3>Designing around a rate limit</h3>
+      <p>VirusTotal's API is generous, but not infinite. The triage service caches results for 24 hours, deduplicates in-flight requests, and uses a shared Redis token bucket plus per-key scan limits. A force-refresh cooldown and exponential backoff handle 429 and 5xx responses without hammering the upstream.</p>
+      <p>Persisting VirusTotal analysis IDs makes retries safe: a worker can resume a scan instead of starting a new one. The lesson is that an external API is part of your threat model — quota exhaustion is an availability incident, not an edge case.</p>
+      <a class="writeup-link" href="projects.html#webalizer">See Webalizer <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="writeup reveal" id="note-pathguard">
+      <span class="tag">Desktop security · Windows Cleaner</span>
+      <h3>Assume the path is hostile</h3>
+      <p>A cleanup tool deletes files, so every path is untrusted input. PathGuard canonicalizes each target, rejects traversal sequences, resolves symlinks and checks that the final path stays inside an allowlisted root before anything is removed.</p>
+      <p>The engine is covered by a 130-case xUnit suite, including the cases that are easy to forget: junctions, relative paths, and files that change between validation and deletion. Destructive features need deny-by-default behaviour and tests that try to break them.</p>
+      <a class="writeup-link" href="projects.html#windows-cleaner">See Windows Cleaner <span aria-hidden="true">→</span></a>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer id="footer">
+  <nav class="foot-grid" aria-label="Footer">
+    <div class="foot-col">
+      <p class="foot-label">Portfolio</p>
+      <a href="about.html">About</a>
+      <a href="skills.html">Skills</a>
+      <a href="projects.html">Projects</a>
+    </div>
+    <div class="foot-col">
+      <p class="foot-label">Learning</p>
+      <a href="learning.html">Current study</a>
+      <button type="button" class="foot-toast" data-toast="Currently pursuing a Bachelor of Science in Information Technology at Bestlink College of the Philippines.">BSIT Student</button>
+      <button type="button" class="foot-toast" data-toast="Focusing on security and web development.">Security</button>
+    </div>
+    <div class="foot-col">
+      <p class="foot-label">Contact</p>
+      <a href="contact.html">Get in touch</a>
+      <a href="https://github.com/SneakySep" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://www.linkedin.com/in/joseph-cavaneyro-ab7b13448/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://www.facebook.com/Lowkey.Monkey" target="_blank" rel="noopener noreferrer">Facebook</a>
+    </div>
+    <div class="foot-col">
+      <p class="foot-label">Elsewhere</p>
+      <a href="mailto:cavaneyrojosephberganio@gmail.com">Email me</a>
+      <a href="projects.html">All projects</a>
+      <a href="resume.pdf" data-resume>Resume</a>
+    </div>
+  </nav>
+  <div class="foot-note"><span>© 2026 Joseph B. Cavaneyro (J._seph) · Built with curiosity.</span><span>Securing the digital world.</span></div>
+</footer>
+
+<div class="modal-back" id="mback" aria-hidden="true">
+  <div class="modal resume-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+    <div class="rm-head">
+      <div>
+        <h3 id="mtitle">Resume</h3>
+        <p class="rm-sub">Joseph B. Cavaneyro · IT &amp; security</p>
+      </div>
+      <div class="rm-actions">
+        <a class="rm-btn" href="resume.pdf" target="_blank" rel="noopener">Open in new tab ↗</a>
+        <a class="rm-btn solid" href="resume.pdf" download>Download</a>
+        <button class="x" id="mclose" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="rm-body">
+      <iframe id="pdfFrame" title="Joseph B. Cavaneyro — resume PDF" data-src="resume.pdf"></iframe>
+      <div class="rm-fallback">Preview not showing? <a href="resume.pdf" target="_blank" rel="noopener">Open the resume PDF</a>.</div>
+    </div>
+  </div>
+</div>
+
+<div class="progress" id="progress"></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>

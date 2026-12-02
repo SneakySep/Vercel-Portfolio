@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vercel-portfolio-pi-three.vercel.app/sitemap.xml
