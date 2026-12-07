@@ -441,8 +441,7 @@ h1.reveal .hw{display:inline-block;opacity:0;transform:translateY(12px);transiti
 h1.reveal.in .hw{opacity:1;transform:none}
 
 /* homepage previews */
-.preview-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:44px}
-@media (max-width:1100px){.preview-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:44px}
 @media (max-width:520px){.preview-grid{grid-template-columns:1fr}}
 .pcard{
   display:flex;flex-direction:column;gap:12px;
@@ -630,6 +629,82 @@ code{
 }
 .tile .used a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line2);transition:color .2s,border-color .2s}
 .tile .used a:hover{color:var(--accent);border-color:var(--accent)}
+
+/* certifications ledger */
+.cert-meta{
+  margin-top:18px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);
+}
+.cred-group{margin-top:46px}
+.cred-group + .cred-group{margin-top:38px}
+.cred-group-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  padding-bottom:12px;border-bottom:1px solid var(--line2);
+}
+section.panel .cred-group-head h2{
+  font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.3;max-width:none;
+}
+.cred-count{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--faint)}
+.cred-list{list-style:none;margin:0;padding:0}
+.cred-row{
+  display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:18px;align-items:start;
+  padding:20px 0;border-bottom:1px solid var(--line2);transition:background .25s;
+}
+.cred-row:hover{background:var(--hover)}
+.cred-mark{
+  width:48px;height:48px;border:1px solid var(--line2);border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--card);color:var(--mute);font-family:var(--mono);
+  font-size:8.5px;letter-spacing:.06em;
+}
+.cred-main{min-width:0}
+.cred-title{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.cred-issuer{
+  margin-top:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--mute);line-height:1.6;
+}
+.cred-covers{margin-top:6px;font-size:12.5px;line-height:1.55;color:var(--sub);max-width:540px}
+.cred-side{
+  display:flex;flex-direction:column;align-items:flex-end;gap:7px;
+  text-align:right;white-space:nowrap;
+}
+.cred-date{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--faint);
+}
+.cred-verify{
+  display:inline-flex;align-items:center;min-height:20px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line2);
+  transition:color .2s,border-color .2s;
+}
+.cred-verify:hover{color:var(--accent);border-color:var(--accent)}
+.cred-next{
+  margin-top:44px;padding:18px 20px;border:1px solid var(--line2);border-radius:14px;
+  background:var(--card);display:flex;flex-wrap:wrap;gap:10px 24px;
+  justify-content:space-between;align-items:center;
+  font-size:13px;line-height:1.55;color:var(--sub);
+}
+.cred-next p{margin:0}
+.cred-next strong{color:var(--ink);font-weight:600}
+.cred-next a{
+  color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line2);
+  transition:color .2s,border-color .2s;
+}
+.cred-next a:hover{color:var(--accent);border-color:var(--accent)}
+.timeline-link{margin-top:28px}
+
+@media (max-width:760px){
+  .cred-row{grid-template-columns:40px minmax(0,1fr);gap:14px;padding:18px 0}
+  .cred-mark{width:40px;height:40px;border-radius:10px;font-size:8px}
+  .cred-title{font-size:14.5px}
+  .cred-side{
+    grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;
+    gap:12px;text-align:left;white-space:normal;margin-top:10px;
+  }
+  .cred-verify{min-height:44px}
+  .cred-next{padding:16px 18px}
+}
 
 /* learning write-ups */
 .writeups{margin-top:clamp(30px,4vw,50px);border-top:1px solid var(--line2)}

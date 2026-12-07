@@ -382,6 +382,7 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
     {label:"Home", hint:"index.html", run:function(){ dlg.close(); location.href = "index.html"; }},
     {label:"About", hint:"Who I am", run:function(){ dlg.close(); location.href = "about.html"; }},
     {label:"Skills", hint:"Toolkit", run:function(){ dlg.close(); location.href = "skills.html"; }},
+    {label:"Certifications", hint:"Credentials & training", run:function(){ dlg.close(); location.href = "certifications.html"; }},
     {label:"Projects", hint:"Selected work", run:function(){ dlg.close(); location.href = "projects.html"; }},
     {label:"Learning", hint:"Study + notes", run:function(){ dlg.close(); location.href = "learning.html"; }},
     {label:"Contact", hint:"Get in touch", run:function(){ dlg.close(); location.href = "contact.html"; }},
