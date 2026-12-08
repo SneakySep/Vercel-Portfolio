@@ -263,6 +263,40 @@ window.addEventListener("hashchange", openHashedProject);
   });
 })();
 
+/* ---------- skill filters ---------- */
+(function skillFilters(){
+  var buttons = document.querySelectorAll("[data-skill-filter]");
+  var tiles = document.querySelectorAll("#skills .tile[data-cat]");
+  var status = document.getElementById("skillFilterStatus");
+  if(!buttons.length || !tiles.length) return;
+  function apply(filter){
+    var shown = 0;
+    tiles.forEach(function(tile){
+      var cat = tile.getAttribute("data-cat") || "";
+      var show = filter === "all" || cat === filter;
+      tile.hidden = !show;
+      if(!show) tile.querySelectorAll("details[open]").forEach(function(d){ d.open = false; });
+      if(show){
+        tile.classList.add("in");
+        shown++;
+      }
+    });
+    buttons.forEach(function(b){
+      var on = b.getAttribute("data-skill-filter") === filter;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if(status){
+      status.textContent = filter === "all"
+        ? "Showing all " + shown + " skills."
+        : "Showing " + shown + " skill" + (shown === 1 ? "" : "s") + " in " + filter + ".";
+    }
+  }
+  buttons.forEach(function(b){
+    b.addEventListener("click", function(){ apply(b.getAttribute("data-skill-filter")); });
+  });
+})();
+
 /* reveal on scroll */
 var io = new IntersectionObserver(function(entries){
   entries.forEach(function(en){
