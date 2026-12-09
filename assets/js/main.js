@@ -142,6 +142,7 @@ function openResume(){
   if(pdfFrame && !pdfFrame.getAttribute("src")){
     pdfFrame.setAttribute("src", pdfFrame.getAttribute("data-src"));
   }
+  mback.removeAttribute("inert");
   mback.classList.add("open");
   mback.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
@@ -152,6 +153,7 @@ function closeResume(){
   if(!mback || !mback.classList.contains("open")) return;
   mback.classList.remove("open");
   mback.setAttribute("aria-hidden", "true");
+  mback.setAttribute("inert", "");
   document.body.classList.remove("modal-open");
   setPageInert(false);
   if(lastFocus && lastFocus.focus) lastFocus.focus();
@@ -298,21 +300,34 @@ window.addEventListener("hashchange", openHashedProject);
 })();
 
 /* reveal on scroll */
-var io = new IntersectionObserver(function(entries){
-  entries.forEach(function(en){
-    if(!en.isIntersecting) return;
-    var parent = en.target.parentNode;
-    var idx = parent ? Array.prototype.indexOf.call(parent.children, en.target) : 0;
-    var delay = Math.min(idx * 55, 220);
-    if(delay) en.target.style.transitionDelay = delay + "ms";
-    en.target.classList.add("in");
-    if(delay){
-      setTimeout(function(){ en.target.style.transitionDelay = ""; }, 900 + delay);
-    }
-    io.unobserve(en.target);
-  });
-},{threshold:.15});
-document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+var revealEls = document.querySelectorAll(".reveal");
+document.documentElement.classList.add("reveal-ready");
+function showAllReveals(){
+  revealEls.forEach(function(el){ el.classList.add("in"); });
+}
+if("IntersectionObserver" in window){
+  try{
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var parent = en.target.parentNode;
+        var idx = parent ? Array.prototype.indexOf.call(parent.children, en.target) : 0;
+        var delay = Math.min(idx * 55, 220);
+        if(delay) en.target.style.transitionDelay = delay + "ms";
+        en.target.classList.add("in");
+        if(delay){
+          setTimeout(function(){ en.target.style.transitionDelay = ""; }, 900 + delay);
+        }
+        io.unobserve(en.target);
+      });
+    },{threshold:.15});
+    revealEls.forEach(function(el){ io.observe(el); });
+  }catch(e){
+    showAllReveals();
+  }
+}else{
+  showAllReveals();
+}
 
 /* pointer spotlight on cards */
 if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").matches){

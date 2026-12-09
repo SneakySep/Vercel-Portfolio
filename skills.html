@@ -32,7 +32,7 @@
 </head>
 <body class="page">
 <a class="skip" href="#main">Skip to content</a>
-<nav id="nav">
+<nav id="nav" aria-label="Primary">
   <a class="brand" href="index.html" aria-label="J._seph — home">
     <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M10 0h4v13c0 3-2 5-5 5s-5-2-5-5h4c0 1 1 2 1 2s1 0 1-2V0z"/></svg>
     J._seph
@@ -44,8 +44,8 @@
     <a class="link" href="learning.html">Learning</a>
     <a class="link" href="contact.html">Contact</a>
   <a class="signin" href="resume.pdf" data-resume>Resume</a>
-  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
-  <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
+  <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
     <svg id="themeIcon" width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path id="themePath" d="M10 2a8 8 0 108 8 6.5 6.5 0 01-8-8z"/></svg>
   </button>
 </nav>
@@ -78,7 +78,7 @@
     <article class="tile skill reveal" id="web-application-security" data-cat="security">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">Web application security</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">OWASP Top 10</li>
         <li class="chip">Semgrep</li>
         <li class="chip">Threat modeling</li>
@@ -101,7 +101,7 @@
     <article class="tile skill reveal" id="threat-intelligence" data-cat="security">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">Threat intelligence</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">VirusTotal API v3</li>
         <li class="chip">IOC triage</li>
         <li class="chip">Risk scoring</li>
@@ -123,7 +123,7 @@
     <article class="tile skill reveal" id="secure-coding" data-cat="security">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">Secure coding</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">Input validation</li>
         <li class="chip">Path safety</li>
         <li class="chip">CSP</li>
@@ -147,7 +147,7 @@
     <article class="tile skill reveal" id="python-fastapi" data-cat="engineering">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">Python / FastAPI</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">Async APIs</li>
         <li class="chip">Pydantic v2</li>
         <li class="chip">SQLAlchemy 2.0</li>
@@ -170,7 +170,7 @@
     <article class="tile skill reveal" id="typescript-react" data-cat="engineering">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">TypeScript / React</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">Next.js</li>
         <li class="chip">TanStack Query</li>
         <li class="chip">React Native</li>
@@ -193,7 +193,7 @@
     <article class="tile skill reveal" id="csharp-dotnet" data-cat="engineering">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">C# / .NET</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">WPF</li>
         <li class="chip">MVVM</li>
         <li class="chip">xUnit</li>
@@ -215,7 +215,7 @@
     <article class="tile skill reveal" id="data-ml" data-cat="engineering">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">Data &amp; ML</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">XGBoost</li>
         <li class="chip">Pandas</li>
         <li class="chip">YOLO</li>
@@ -238,7 +238,7 @@
     <article class="tile skill reveal" id="docker-ci" data-cat="operations">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">Docker &amp; CI</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">Compose</li>
         <li class="chip">GitHub Actions</li>
         <li class="chip">CodeQL</li>
@@ -260,7 +260,7 @@
     <article class="tile skill reveal" id="systems-tooling" data-cat="operations">
       <span class="bar" aria-hidden="true"></span>
       <h2 class="name">Systems &amp; tooling</h2>
-      <ul class="chips" aria-label="Tools">
+      <ul class="chips">
         <li class="chip">Windows</li>
         <li class="chip">Task Scheduler</li>
         <li class="chip">Git</li>
@@ -320,7 +320,7 @@
   <div class="foot-note"><span>© 2026 Joseph B. Cavaneyro (J._seph) · Built with curiosity.</span><span>Securing the digital world.</span></div>
 </footer>
 
-<div class="modal-back" id="mback" aria-hidden="true">
+<div class="modal-back" id="mback" aria-hidden="true" inert>
   <div class="modal resume-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
     <div class="rm-head">
       <div>
@@ -330,7 +330,7 @@
       <div class="rm-actions">
         <a class="rm-btn" href="resume.pdf" target="_blank" rel="noopener">Open in new tab ↗</a>
         <a class="rm-btn solid" href="resume.pdf" download>Download</a>
-        <button class="x" id="mclose" aria-label="Close">✕</button>
+        <button type="button" class="x" id="mclose" aria-label="Close">✕</button>
       </div>
     </div>
     <div class="rm-body">

@@ -1,0 +1,47 @@
+name: Refresh contribution activity
+
+# Runs daily and can be triggered manually from the Actions tab.
+# Optional: add a personal access token as the repository secret
+# GH_CONTRIBUTIONS_TOKEN so the GraphQL API can include private
+# contributions the token can see. Without it, the workflow falls back to
+# public contribution data and the site labels the count as "public".
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contribution-activity
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch contribution data
+        env:
+          GH_CONTRIBUTIONS_TOKEN: ${{ secrets.GH_CONTRIBUTIONS_TOKEN }}
+        run: node scripts/fetch-contributions.mjs
+
+      - name: Commit changes
+        run: |
+          if [ -z "$(git status --porcelain -- assets/data/contributions.json)" ]; then
+            echo "No contribution changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/contributions.json
+          git commit -m "chore: refresh GitHub contribution activity"
+          git push

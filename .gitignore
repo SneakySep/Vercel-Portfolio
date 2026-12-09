@@ -1,0 +1,21 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local environment and tooling
+.env
+.env.*
+!.env.example
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Local preview output
+_site/

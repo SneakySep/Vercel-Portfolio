@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Joseph B. Cavaneyro — J._seph | IT & Cybersecurity</title>
+<title>Joseph B. Cavaneyro — J._seph | IT &amp; Cybersecurity</title>
 <meta name="description" content="Portfolio of Joseph B. Cavaneyro — 4th-year Information Technology student specialising in security.">
 <meta name="theme-color" content="#f7f7f5">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="J._seph">
-<meta property="og:title" content="Joseph B. Cavaneyro — J._seph | IT & Cybersecurity">
+<meta property="og:title" content="Joseph B. Cavaneyro — J._seph | IT &amp; Cybersecurity">
 <meta property="og:description" content="Portfolio of Joseph B. Cavaneyro — 4th-year Information Technology student specialising in security.">
 <meta property="og:url" content="https://vercel-portfolio-pi-three.vercel.app/">
 <meta property="og:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="J._seph — Securing the Digital World.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Joseph B. Cavaneyro — J._seph | IT & Cybersecurity">
+<meta name="twitter:title" content="Joseph B. Cavaneyro — J._seph | IT &amp; Cybersecurity">
 <meta name="twitter:description" content="Portfolio of Joseph B. Cavaneyro — 4th-year Information Technology student specialising in security.">
 <meta name="twitter:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png">
 <link rel="canonical" href="https://vercel-portfolio-pi-three.vercel.app/">
@@ -32,7 +32,7 @@
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
-<nav id="nav">
+<nav id="nav" aria-label="Primary">
   <a class="brand" href="index.html" aria-label="J._seph — home">
     <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor"><path d="M10 0h4v13c0 3-2 5-5 5s-5-2-5-5h4c0 1 1 2 1 2s1 0 1-2V0z"/></svg>
     J._seph
@@ -44,8 +44,8 @@
     <a class="link" href="learning.html">Learning</a>
     <a class="link" href="contact.html">Contact</a>
   <a class="signin" href="resume.pdf" data-resume>Resume</a>
-  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
-  <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
+  <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark mode" aria-pressed="false">
     <svg id="themeIcon" width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><path id="themePath" d="M10 2a8 8 0 108 8 6.5 6.5 0 01-8-8z"/></svg>
   </button>
 </nav>
@@ -167,7 +167,7 @@
   <div class="foot-note"><span>© 2026 Joseph B. Cavaneyro (J._seph) · Built with curiosity.</span><span>Securing the digital world.</span></div>
 </footer>
 
-<div class="modal-back" id="mback" aria-hidden="true">
+<div class="modal-back" id="mback" aria-hidden="true" inert>
   <div class="modal resume-modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
     <div class="rm-head">
       <div>
@@ -177,7 +177,7 @@
       <div class="rm-actions">
         <a class="rm-btn" href="resume.pdf" target="_blank" rel="noopener">Open in new tab ↗</a>
         <a class="rm-btn solid" href="resume.pdf" download>Download</a>
-        <button class="x" id="mclose" aria-label="Close">✕</button>
+        <button type="button" class="x" id="mclose" aria-label="Close">✕</button>
       </div>
     </div>
     <div class="rm-body">
