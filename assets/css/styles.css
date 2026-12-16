@@ -868,6 +868,8 @@ section.panel .cred-group-head h2{
 .shot a:hover img{border-color:var(--border-h)}
 .shot a:hover span::after{color:var(--accent)}
 .shot a:focus-visible{border-radius:12px}
+.shots.wide .shot{max-width:332px}
+.shots.wide .shot img{aspect-ratio:16/9}
 .res-row .gh-static{color:var(--faint);border-color:var(--line);cursor:default}
 .res-row .gh-static:hover{color:var(--faint);border-color:var(--line)}
 

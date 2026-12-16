@@ -64,7 +64,7 @@
   <div class="kicker reveal"><span class="num">02</span> Skills</div>
   <h1 class="reveal">The toolkit I'm building on.</h1>
   <p class="lede reveal">A working set, not a wall of logos. Every item here is something I've used in a project, a course or a lab — with a link to where it shipped.</p>
-  <p class="skills-meta reveal">9 skill areas · 7 projects · 2 course completions · last updated Dec 2026</p>
+  <p class="skills-meta reveal">9 skill areas · 8 projects · 2 course completions · last updated Dec 2026</p>
 
   <div class="filters reveal" role="group" aria-label="Filter skills by discipline">
     <button type="button" class="filter is-active" data-skill-filter="all" aria-pressed="true">All <span>9</span></button>
@@ -81,15 +81,17 @@
       <ul class="chips">
         <li class="chip">OWASP Top 10</li>
         <li class="chip">Semgrep</li>
+        <li class="chip">DAST (ZAP)</li>
         <li class="chip">Threat modeling</li>
       </ul>
       <div class="skill-foot">
-        <div class="used">Used in <a href="projects.html#sast-scanner">SAST Scanner</a> and <a href="projects.html#webalizer">Webalizer</a></div>
+        <div class="used">Used in <a href="projects.html#sast-scanner">SAST Scanner</a>, <a href="projects.html#webalizer">Webalizer</a> and <a href="projects.html#perseverance">Perseverance</a></div>
         <details class="skill-more">
           <summary>Details <span class="plus" aria-hidden="true">+</span></summary>
           <div class="skill-body">
             <ul>
               <li>SAST Scanner runs Semgrep's OWASP Top 10 ruleset, groups findings by category and adds severity, code context and review-first fixes.</li>
+              <li>Perseverance orchestrates OWASP ZAP DAST with Semgrep and Trivy, deduplicates the findings and gates CI on new HIGH or CRITICAL results.</li>
               <li>Webalizer ships with a strict CSP, security headers and request IDs.</li>
             </ul>
             <p class="skill-rel">Related: <a href="certifications.html">Cisco Introduction to Cybersecurity</a></p>
@@ -153,7 +155,7 @@
         <li class="chip">SQLAlchemy 2.0</li>
       </ul>
       <div class="skill-foot">
-        <div class="used">Used in <a href="projects.html#safelink-ph">SafeLink PH</a>, <a href="projects.html#webalizer">Webalizer</a>, <a href="projects.html#palaro">PaLaro</a> and <a href="projects.html#bittern">BITTERN</a></div>
+        <div class="used">Used in <a href="projects.html#safelink-ph">SafeLink PH</a>, <a href="projects.html#webalizer">Webalizer</a>, <a href="projects.html#palaro">PaLaro</a>, <a href="projects.html#bittern">BITTERN</a> and <a href="projects.html#perseverance">Perseverance</a></div>
         <details class="skill-more">
           <summary>Details <span class="plus" aria-hidden="true">+</span></summary>
           <div class="skill-body">
@@ -244,13 +246,14 @@
         <li class="chip">CodeQL</li>
       </ul>
       <div class="skill-foot">
-        <div class="used">Used in <a href="projects.html#safelink-ph">SafeLink PH</a>, <a href="projects.html#webalizer">Webalizer</a>, <a href="projects.html#sast-scanner">SAST Scanner</a> and <a href="projects.html#bittern">BITTERN</a></div>
+        <div class="used">Used in <a href="projects.html#safelink-ph">SafeLink PH</a>, <a href="projects.html#webalizer">Webalizer</a>, <a href="projects.html#sast-scanner">SAST Scanner</a>, <a href="projects.html#bittern">BITTERN</a> and <a href="projects.html#perseverance">Perseverance</a></div>
         <details class="skill-more">
           <summary>Details <span class="plus" aria-hidden="true">+</span></summary>
           <div class="skill-body">
             <ul>
               <li>Compose stacks for API, worker, beat, PostgreSQL, Redis and migrations.</li>
               <li>GitHub Actions CI on Python 3.11/3.12 with CodeQL and Dependabot; 100+ tests include PostgreSQL/Redis integration and Playwright browser suites.</li>
+              <li>Perseverance runs a five-service Compose stack (PostgreSQL, Redis, ZAP, API, worker) with a CI audit job that fails on new HIGH or CRITICAL findings.</li>
             </ul>
           </div>
         </details>
@@ -282,7 +285,7 @@
   </div>
 
   <div class="skill-next reveal">
-    <p>Want the evidence? <a href="projects.html">See all 7 projects <span aria-hidden="true">→</span></a></p>
+    <p>Want the evidence? <a href="projects.html">See all 8 projects <span aria-hidden="true">→</span></a></p>
     <p>What's next: <a href="learning.html">CompTIA Security+ study plan <span aria-hidden="true">→</span></a></p>
   </div>
 </section>
