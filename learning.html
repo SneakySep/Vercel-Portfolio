@@ -109,6 +109,7 @@
       <h3>Scope first, scan second</h3>
       <p>A pentest tool that will point at any URL is a liability, not a feature. Perseverance puts an authorisation registry in front of every scan: loopback and RFC1918 hosts are allowed automatically, while a public host needs either a DNS TXT ownership proof or a recorded engagement scope with an expiry and optional rate cap. The worker re-checks the registry on every run, so revoking a record blocks the next scan immediately.</p>
       <p>The other half is making hundreds of raw alerts from ZAP, Semgrep and Trivy comparable. Every result is normalised into one <code>UnifiedFinding</code> model with CWEs, OWASP categories and CVSS, then fingerprinted, deduplicated and diffed against the previous baseline. A finding is NEW, EXISTING or RESOLVED rather than re-reported, which is what lets the CI job fail on genuinely new HIGH or CRITICAL issues instead of the same backlog every time.</p>
+      <p>Passive is the default for a reason. Escalating to active scanning or nuclei needs an explicit <code>authorization_acknowledged</code> flag, destructive URL patterns and static assets are excluded before the spider or active scanner starts, and every ZAP phase runs under its own budget so a slow target cannot leave scanners working in the background. The Flight plan runs a preflight scope check before anything is queued.</p>
       <a class="writeup-link" href="projects.html#perseverance">See Perseverance <span aria-hidden="true">→</span></a>
     </article>
   </div>

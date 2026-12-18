@@ -870,6 +870,9 @@ section.panel .cred-group-head h2{
 .shot a:focus-visible{border-radius:12px}
 .shots.wide .shot{max-width:332px}
 .shots.wide .shot img{aspect-ratio:16/9}
+@media (min-width:761px){
+  .shots.wide .shot-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
+}
 .res-row .gh-static{color:var(--faint);border-color:var(--line);cursor:default}
 .res-row .gh-static:hover{color:var(--faint);border-color:var(--line)}
 

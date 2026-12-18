@@ -91,7 +91,7 @@
           <div class="skill-body">
             <ul>
               <li>SAST Scanner runs Semgrep's OWASP Top 10 ruleset, groups findings by category and adds severity, code context and review-first fixes.</li>
-              <li>Perseverance orchestrates OWASP ZAP DAST with Semgrep and Trivy, deduplicates the findings and gates CI on new HIGH or CRITICAL results.</li>
+              <li>Perseverance orchestrates OWASP ZAP DAST with Semgrep and Trivy, keeps scanning passive by default and gates opt-in active testing and nuclei behind an explicit authorization acknowledgement, deduplicates the findings and gates CI on new HIGH or CRITICAL results.</li>
               <li>Webalizer ships with a strict CSP, security headers and request IDs.</li>
             </ul>
             <p class="skill-rel">Related: <a href="certifications.html">Cisco Introduction to Cybersecurity</a></p>
@@ -174,17 +174,19 @@
       <h2 class="name">TypeScript / React</h2>
       <ul class="chips">
         <li class="chip">Next.js</li>
+        <li class="chip">Vite</li>
         <li class="chip">TanStack Query</li>
         <li class="chip">React Native</li>
       </ul>
       <div class="skill-foot">
-        <div class="used">Used in <a href="projects.html#hiram">Hiram</a>, <a href="projects.html#sast-scanner">SAST Scanner</a> and <a href="projects.html#palaro">PaLaro</a></div>
+        <div class="used">Used in <a href="projects.html#hiram">Hiram</a>, <a href="projects.html#sast-scanner">SAST Scanner</a>, <a href="projects.html#perseverance">Perseverance</a> and <a href="projects.html#palaro">PaLaro</a></div>
         <details class="skill-more">
           <summary>Details <span class="plus" aria-hidden="true">+</span></summary>
           <div class="skill-body">
             <ul>
               <li>PaLaro's Next.js 16 / React 19 dashboard includes prediction cards, win-probability charts, a command palette and dark mode.</li>
               <li>SAST Scanner's Next.js UI takes folders, files or .zip uploads and presents prioritized findings.</li>
+              <li>Perseverance's Jezero Sky operator console is a React 19 + TypeScript SPA built with Vite, covering Mission control, Flight plan, Surveys, Flight report and Authorizations with a light theme and reduced-motion support.</li>
               <li>Hiram is an Expo / React Native app in TypeScript over a custom REST API.</li>
             </ul>
           </div>
@@ -253,7 +255,7 @@
             <ul>
               <li>Compose stacks for API, worker, beat, PostgreSQL, Redis and migrations.</li>
               <li>GitHub Actions CI on Python 3.11/3.12 with CodeQL and Dependabot; 100+ tests include PostgreSQL/Redis integration and Playwright browser suites.</li>
-              <li>Perseverance runs a five-service Compose stack (PostgreSQL, Redis, ZAP, API, worker) with a CI audit job that fails on new HIGH or CRITICAL findings.</li>
+              <li>Perseverance runs a six-service Compose stack (PostgreSQL, Redis, ZAP, API, worker, demo target) with ruff, a 120-test Python suite and a frontend typecheck/build before a CI audit job that fails on new HIGH or CRITICAL findings.</li>
             </ul>
           </div>
         </details>
