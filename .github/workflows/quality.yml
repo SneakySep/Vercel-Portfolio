@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      browser_smoke:
+        description: Run the optional Playwright browser smoke test
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -22,8 +27,35 @@ jobs:
         with:
           node-version: 20
 
+      - name: Check JavaScript syntax
+        run: |
+          for file in assets/js/*.js scripts/*.mjs; do
+            node --check "$file"
+          done
+
       - name: Validate HTML
         run: npx --yes html-validate@9.7.0 "*.html"
 
-      - name: Check links, metadata and assets
+      - name: Check links, metadata, assets and CSP parity
         run: node scripts/check-site.mjs
+
+  smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.browser_smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+
+      - name: Run browser smoke test
+        run: node scripts/smoke-test.mjs

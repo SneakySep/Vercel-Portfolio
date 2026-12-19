@@ -39,6 +39,15 @@ if(burger && mmenu){
     burger.classList.remove("open");
     burger.setAttribute("aria-expanded", "false");
   }
+  /* The menu is mobile-only: close it if the viewport grows past the breakpoint
+     (rotation, desktop resize) so it can never stay stuck without a burger. */
+  if(window.matchMedia){
+    var desktopMq = window.matchMedia("(min-width: 761px)");
+    var onDesktopChange = function(e){ if(e.matches) closeMenu(); };
+    if(desktopMq.addEventListener) desktopMq.addEventListener("change", onDesktopChange);
+    else if(desktopMq.addListener) desktopMq.addListener(onDesktopChange);
+    if(desktopMq.matches) closeMenu();
+  }
   burger.addEventListener("click", function(){
     var open = mmenu.classList.toggle("open");
     burger.classList.toggle("open", open);
@@ -48,7 +57,11 @@ if(burger && mmenu){
     a.addEventListener("click", closeMenu);
   });
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape") closeMenu();
+    if(e.key !== "Escape") return;
+    var insideMenu = mmenu.contains(document.activeElement);
+    var wasOpen = mmenu.classList.contains("open");
+    closeMenu();
+    if(wasOpen && insideMenu) burger.focus();
   });
   document.addEventListener("click", function(e){
     if(!mmenu.classList.contains("open")) return;
@@ -136,9 +149,16 @@ function setPageInert(on){
   }
   pageRegions.forEach(function(el){ el.inert = on; });
 }
-function openResume(){
+function canFocus(el){
+  if(!el || !el.focus || !el.isConnected) return false;
+  if(el === document.body || el === document.documentElement) return false;
+  if(el.closest && el.closest("[inert]")) return false;
+  return !!(el.getClientRects && el.getClientRects().length);
+}
+function openResume(returnTo){
   if(!mback) return;
-  lastFocus = document.activeElement;
+  var target = returnTo || document.activeElement;
+  lastFocus = canFocus(target) ? target : null;
   if(pdfFrame && !pdfFrame.getAttribute("src")){
     pdfFrame.setAttribute("src", pdfFrame.getAttribute("data-src"));
   }
@@ -156,20 +176,53 @@ function closeResume(){
   mback.setAttribute("inert", "");
   document.body.classList.remove("modal-open");
   setPageInert(false);
-  if(lastFocus && lastFocus.focus) lastFocus.focus();
+  /* If the original opener vanished (mobile menu closed, palette dismissed),
+     fall back to a visible control instead of dropping focus on <body>. */
+  var target = canFocus(lastFocus) ? lastFocus : null;
+  if(!target){
+    document.querySelectorAll("[data-resume]").forEach(function(el){
+      if(!target && canFocus(el)) target = el;
+    });
+  }
+  if(!target && canFocus(burger)) target = burger;
+  if(!target){
+    var cmdkTrigger = document.querySelector(".cmdk-trigger");
+    if(canFocus(cmdkTrigger)) target = cmdkTrigger;
+  }
+  if(!target) target = document.getElementById("main");
+  if(target && target.focus){
+    try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
+  }
+  lastFocus = null;
 }
 document.querySelectorAll("[data-resume]").forEach(function(el){
-  el.addEventListener("click", function(e){ e.preventDefault(); openResume(); });
+  el.addEventListener("click", function(e){ e.preventDefault(); openResume(el); });
 });
 if(mclose) mclose.addEventListener("click", closeResume);
 if(mback) mback.addEventListener("click", function(e){ if(e.target === mback) closeResume(); });
+/* When the PDF document has focus, keydown events stay inside the frame.
+   Bind its window when same-origin access is available so Escape still closes. */
+if(pdfFrame){
+  pdfFrame.addEventListener("load", function(){
+    try{
+      var frameWin = pdfFrame.contentWindow;
+      if(!frameWin || frameWin === window) return;
+      frameWin.addEventListener("keydown", function(e){
+        if(e.key === "Escape" && mback && mback.classList.contains("open")) closeResume();
+      });
+    }catch(err){}
+  });
+}
 document.addEventListener("keydown", function(e){
   if(e.key === "Escape"){ closeResume(); return; }
   if(e.key !== "Tab" || !mback || !mback.classList.contains("open")) return;
-  var f = mback.querySelectorAll('a[href], button:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])');
+  /* The PDF iframe is intentionally out of the tab order, so the trap keeps
+     keyboard focus on the visible modal controls. */
+  var f = mback.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
   if(!f.length) return;
   var first = f[0], last = f[f.length-1];
-  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  if(!mback.contains(document.activeElement)){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
   else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
 });
 
@@ -178,6 +231,8 @@ document.addEventListener("keydown", function(e){
 (function splitHeadings(){
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll("section.panel h1.reveal, section.panel h2.reveal").forEach(function(h){
+    /* Leave any future inline markup (links, em) untouched. */
+    if(h.querySelector("*")) return;
     var words = h.textContent.trim().split(/\s+/);
     h.textContent = "";
     words.forEach(function(word, wi){
@@ -362,12 +417,18 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
   var nav = document.getElementById("nav");
   if(!nav) return;
 
+  var isMac = /Mac|iPhone|iPad|iPod/i.test((navigator.platform || "") + " " + (navigator.userAgent || ""));
+  var modLabel = isMac ? "⌘K" : "Ctrl K";
   var trigger = document.createElement("button");
   trigger.type = "button";
   trigger.className = "cmdk-trigger";
-  trigger.setAttribute("aria-label", "Open quick navigation (Control K)");
+  trigger.setAttribute("aria-label", "Open quick navigation (" + (isMac ? "Command" : "Control") + " K)");
   trigger.setAttribute("aria-haspopup", "dialog");
-  trigger.innerHTML = '<span aria-hidden="true">⌘</span>K';
+  trigger.setAttribute("aria-controls", "cmdk");
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.innerHTML = isMac ? '<span aria-hidden="true">⌘</span>K' : 'Ctrl K';
+  var quick = null;
+  var opener = trigger;
   var theme = document.getElementById("themeBtn");
   if(theme && theme.parentNode === nav) nav.insertBefore(trigger, theme);
   else nav.appendChild(trigger);
@@ -435,7 +496,7 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
     {label:"Projects", hint:"Selected work", run:function(){ dlg.close(); location.href = "projects.html"; }},
     {label:"Learning", hint:"Study + notes", run:function(){ dlg.close(); location.href = "learning.html"; }},
     {label:"Contact", hint:"Get in touch", run:function(){ dlg.close(); location.href = "contact.html"; }},
-    {label:"Open resume", hint:"PDF viewer", run:function(){ dlg.close(); var el = document.querySelector("[data-resume]"); if(el) el.click(); }},
+    {label:"Open resume", hint:"PDF viewer", run:function(){ dlg.close(); openResume(opener); }},
     {label:"Toggle theme", hint:"Light / dark", run:function(){ dlg.close(); if(themeBtn) themeBtn.click(); }},
     {label:"Copy email", hint:"Clipboard", run:function(){ dlg.close(); copyEmail(); }},
     {label:"Download CV", hint:"PDF", run:function(){ dlg.close(); downloadCV(); }},
@@ -484,16 +545,25 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
     setActive(0);
   }
 
-  function openPalette(){
+  function setPaletteExpanded(on){
+    trigger.setAttribute("aria-expanded", on ? "true" : "false");
+    if(quick) quick.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+  function openPalette(origin){
     if(dlg.open) return;
+    if(mback && mback.classList.contains("open")) return;
+    var active = document.activeElement;
+    var candidate = origin || (active && active !== document.body && active !== document.documentElement ? active : null);
+    opener = canFocus(candidate) ? candidate : (canFocus(trigger) ? trigger : document.getElementById("main"));
     dlg.showModal();
     input.setAttribute("aria-expanded", "true");
+    setPaletteExpanded(true);
     input.value = "";
     render("");
     input.focus();
   }
 
-  trigger.addEventListener("click", openPalette);
+  trigger.addEventListener("click", function(){ openPalette(trigger); });
   input.addEventListener("input", function(){ render(input.value); });
   input.addEventListener("keydown", function(e){
     if(e.key === "ArrowDown"){ e.preventDefault(); setActive(active + 1); }
@@ -509,7 +579,13 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
   dlg.addEventListener("click", function(e){ if(e.target === dlg) dlg.close(); });
   dlg.addEventListener("close", function(){
     input.setAttribute("aria-expanded", "false");
-    trigger.focus();
+    setPaletteExpanded(false);
+    /* If a command opened the resume modal, let that modal own focus. */
+    if(mback && mback.classList.contains("open")) return;
+    var target = canFocus(opener) ? opener : (canFocus(trigger) ? trigger : document.getElementById("main"));
+    if(target && target.focus){
+      try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
+    }
   });
   document.addEventListener("keydown", function(e){
     if((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")){
@@ -520,11 +596,14 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
 
   var footNote = document.querySelector(".foot-note");
   if(footNote){
-    var quick = document.createElement("button");
+    quick = document.createElement("button");
     quick.type = "button";
     quick.className = "cmdk-link";
-    quick.innerHTML = 'Quick nav <kbd>⌘K</kbd>';
-    quick.addEventListener("click", openPalette);
+    quick.setAttribute("aria-haspopup", "dialog");
+    quick.setAttribute("aria-controls", "cmdk");
+    quick.setAttribute("aria-expanded", "false");
+    quick.innerHTML = 'Quick nav <kbd>' + modLabel + '</kbd>';
+    quick.addEventListener("click", function(){ openPalette(quick); });
     footNote.appendChild(quick);
   }
 })();

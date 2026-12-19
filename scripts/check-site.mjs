@@ -121,6 +121,11 @@ for (const page of pages) {
   const html = readFileSync(join(ROOT, page), "utf8");
   const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0] ?? html;
 
+  /* ---------- self-hosted fonts only ---------- */
+  if (/fonts\.(googleapis|gstatic)\.com/i.test(html)) {
+    error(page, "third-party font request found; fonts must be self-hosted");
+  }
+
   /* ---------- links and assets ---------- */
   for (const match of html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)) {
     checkLink(page, match[1]);
@@ -219,6 +224,50 @@ for (const page of pages) {
 for (const pathname of sitemapPaths) {
   if (pathname && !existsSync(join(ROOT, pathname))) {
     error("sitemap.xml", `entry points to a missing file: ${pathname}`);
+  }
+}
+
+/* ---------- security headers: vercel.json and .htaccess must agree ---------- */
+const vercel = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+const vercelHeaders = {};
+for (const rule of vercel.headers ?? []) {
+  for (const header of rule.headers ?? []) {
+    vercelHeaders[header.key.toLowerCase()] = header.value;
+  }
+}
+const apacheHeaders = {};
+for (const match of readFileSync(join(ROOT, ".htaccess"), "utf8").matchAll(
+  /^\s*Header\s+always\s+set\s+([A-Za-z-]+)\s+"([^"]*)"/gim
+)) {
+  apacheHeaders[match[1].toLowerCase()] = match[2];
+}
+for (const key of new Set([...Object.keys(vercelHeaders), ...Object.keys(apacheHeaders)])) {
+  if (!(key in vercelHeaders)) error(".htaccess", `header ${key} is missing from vercel.json`);
+  else if (!(key in apacheHeaders)) error(".htaccess", `header ${key} is missing from .htaccess`);
+  else if (vercelHeaders[key] !== apacheHeaders[key]) {
+    error(".htaccess", `header ${key} does not match vercel.json`);
+  }
+}
+const csp = vercelHeaders["content-security-policy"] ?? "";
+if (!/(^|;\s*)font-src 'self'(;|$)/.test(csp)) {
+  error("vercel.json", "CSP font-src should be 'self' only");
+}
+if (/fonts\.(googleapis|gstatic)\.com/i.test(csp)) {
+  error("vercel.json", "CSP still allows third-party font hosts");
+}
+
+/* ---------- local assets referenced from CSS ---------- */
+for (const cssFile of ["assets/css/styles.css"]) {
+  const css = readFileSync(join(ROOT, cssFile), "utf8");
+  for (const match of css.matchAll(/url\((["']?)([^"')]+)\1\)/g)) {
+    const value = match[2].trim();
+    if (!value || /^(data:|blob:|#)/i.test(value)) continue;
+    if (/^https?:/i.test(value)) {
+      error(cssFile, `third-party asset in CSS: ${value}`);
+      continue;
+    }
+    const local = resolve(ROOT, dirname(cssFile), stripQuery(value));
+    if (!fileExistsExact(local)) error(cssFile, `missing CSS asset: ${value}`);
   }
 }
 

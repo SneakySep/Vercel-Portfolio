@@ -16,13 +16,14 @@ var gridEl = card.querySelector("[data-gh-grid]");
 var scrollEl = card.querySelector(".gh-scroll");
 var syncEl = card.querySelector("[data-gh-sync]");
 var tipEl = card.querySelector("[data-gh-tip]");
+var liveEl = card.querySelector("[data-gh-live]");
 
 var DAY_MS = 86400000;
 var WEEKS = 53;
 var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
 if(!summaryEl || !summaryTextEl || !totalEl || !loadingEl || !figureEl || !fallbackEl ||
-   !monthsEl || !gridEl || !scrollEl || !syncEl || !tipEl) return;
+   !monthsEl || !gridEl || !scrollEl || !syncEl || !tipEl || !liveEl) return;
 
 card.setAttribute("aria-busy", "true");
 
@@ -98,6 +99,14 @@ function normalise(payload){
   };
 }
 
+function describeCell(cell){
+  var key = cell && cell.getAttribute("data-date");
+  var count = Number(cell && cell.getAttribute("data-count"));
+  if(!key || !isFinite(count)) return "";
+  return (count === 1 ? "1 contribution" : count + " contributions") +
+    " · " + formatDate(parseDate(key));
+}
+
 function hideTip(){
   tipEl.classList.remove("on", "below");
   tipEl.style.left = "";
@@ -106,18 +115,15 @@ function hideTip(){
 }
 
 function showTip(cell){
-  var key = cell.getAttribute("data-date");
-  var count = Number(cell.getAttribute("data-count"));
-  if(!key || !isFinite(count)){ hideTip(); return; }
+  var text = describeCell(cell);
+  if(!text){ hideTip(); return; }
 
   var plot = tipEl.parentNode;
   var cellRect = cell.getBoundingClientRect();
   var plotRect = plot.getBoundingClientRect();
 
   tipEl.classList.remove("on");
-  tipEl.textContent =
-    (count === 1 ? "1 contribution" : count + " contributions") +
-    " · " + formatDate(parseDate(key));
+  tipEl.textContent = text;
 
   var width = tipEl.offsetWidth;
   var left = cellRect.left - plotRect.left + cellRect.width / 2;
@@ -133,6 +139,48 @@ function showTip(cell){
   tipEl.classList.add("on");
 }
 
+var dayCells = [];
+var activeCell = null;
+var suppressHideUntil = 0;
+
+function ensureCellVisible(cell){
+  var cellRect = cell.getBoundingClientRect();
+  var scrollRect = scrollEl.getBoundingClientRect();
+  var margin = 20;
+  if(cellRect.left < scrollRect.left + margin){
+    suppressHideUntil = Date.now() + 180;
+    scrollEl.scrollLeft -= (scrollRect.left + margin - cellRect.left);
+  } else if(cellRect.right > scrollRect.right - margin){
+    suppressHideUntil = Date.now() + 180;
+    scrollEl.scrollLeft += (cellRect.right - scrollRect.right + margin);
+  }
+}
+
+function announce(text){
+  if(liveEl.textContent === text){
+    liveEl.textContent = "";
+    setTimeout(function(){ liveEl.textContent = text; }, 30);
+  } else {
+    liveEl.textContent = text;
+  }
+}
+
+function selectDay(cell, announceIt){
+  if(!cell) return;
+  if(activeCell && activeCell !== cell) activeCell.classList.remove("is-active");
+  activeCell = cell;
+  cell.classList.add("is-active");
+  ensureCellVisible(cell);
+  showTip(cell);
+  if(announceIt) announce(describeCell(cell));
+}
+
+function clearSelection(){
+  if(activeCell) activeCell.classList.remove("is-active");
+  activeCell = null;
+  hideTip();
+}
+
 function render(data){
   var first = parseDate(data.days[0].d);
   var last = parseDate(data.days[data.days.length - 1].d);
@@ -143,6 +191,11 @@ function render(data){
   var lookup = Object.create(null);
   data.days.forEach(function(day){ lookup[day.d] = day.c; });
   var thresholds = levelThresholds(data.days);
+
+  dayCells = [];
+  activeCell = null;
+  hideTip();
+  liveEl.textContent = "";
 
   var cells = document.createDocumentFragment();
   var monthLabels = new Array(WEEKS);
@@ -167,6 +220,7 @@ function render(data){
         cell.setAttribute("data-date", key);
         cell.setAttribute("data-count", String(count));
         if(key === today) cell.className += " is-today";
+        dayCells.push(cell);
       }
 
       cells.appendChild(cell);
@@ -196,11 +250,14 @@ function render(data){
   summaryTextEl.textContent = (allScope ? "public and private " : "public ") +
     "contributions in the last 12 months.";
 
-  gridEl.setAttribute(
-    "aria-label",
+  var overview =
     "GitHub contribution heatmap for the last 12 months: " + data.total + " " +
     (allScope ? "public and private " : "public ") + "contributions from " +
-    formatDate(first) + " to " + formatDate(last) + "."
+    formatDate(first) + " to " + formatDate(last) + ".";
+  gridEl.setAttribute("aria-label", overview);
+  scrollEl.setAttribute(
+    "aria-label",
+    overview + " Use the left and right arrow keys to move by week, up and down by day; Home and End jump to the oldest and newest days."
   );
 
   var updated = data.updated ? new Date(data.updated) : null;
@@ -260,17 +317,36 @@ function updateEdges(){
 scrollEl.addEventListener("scroll", function(){
   stickToEnd = scrollEl.scrollLeft + scrollEl.clientWidth >= scrollEl.scrollWidth - 2;
   updateEdges();
-  hideTip();
+  if(Date.now() > suppressHideUntil) hideTip();
 }, { passive: true });
 scrollEl.addEventListener("keydown", function(event){
-  if(scrollEl.scrollWidth <= scrollEl.clientWidth + 1) return;
-  if(event.key === "Home"){
-    event.preventDefault();
-    scrollEl.scrollLeft = 0;
-  } else if(event.key === "End"){
-    event.preventDefault();
-    scrollEl.scrollLeft = scrollEl.scrollWidth;
+  if(event.altKey || event.ctrlKey || event.metaKey) return;
+  var key = event.key;
+  if(key === "Escape"){
+    if(activeCell) clearSelection();
+    return;
   }
+  if(!dayCells.length) return;
+  var idx = activeCell ? dayCells.indexOf(activeCell) : dayCells.length - 1;
+  if(idx < 0) idx = dayCells.length - 1;
+  var next = idx;
+  if(key === "ArrowLeft") next = idx - 7;
+  else if(key === "ArrowRight") next = idx + 7;
+  else if(key === "ArrowUp") next = idx - 1;
+  else if(key === "ArrowDown") next = idx + 1;
+  else if(key === "Home") next = 0;
+  else if(key === "End") next = dayCells.length - 1;
+  else if(key === "PageUp") next = idx - 28;
+  else if(key === "PageDown") next = idx + 28;
+  else return;
+  event.preventDefault();
+  if(next < 0) next = 0;
+  if(next >= dayCells.length) next = dayCells.length - 1;
+  selectDay(dayCells[next], true);
+});
+scrollEl.addEventListener("blur", function(){
+  if(activeCell) clearSelection();
+  else hideTip();
 });
 window.addEventListener("resize", function(){
   if(stickToEnd) scrollEl.scrollLeft = scrollEl.scrollWidth;

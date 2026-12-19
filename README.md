@@ -4,11 +4,14 @@ Static portfolio for Joseph B. Cavaneyro, focused on IT and cybersecurity.
 
 - Live site: <https://vercel-portfolio-pi-three.vercel.app/>
 - No build step and no runtime dependencies: plain HTML, CSS and JavaScript.
+- No third-party runtime requests: Inter (400/500/600) and JetBrains Mono (400/500) are self-hosted as Latin-subset WOFF2 files in `assets/fonts/`, and the CSP only allows `'self'`.
 - Pages: `index.html`, `about.html`, `skills.html`, `certifications.html`, `projects.html`, `learning.html`, `contact.html`, plus `404.html`.
 
 ## Local preview
 
 Open the site over HTTP, not `file://`. The GitHub activity card fetches `assets/data/contributions.json`, and browsers block that request on `file://`; the card will show its fallback instead.
+
+Opening `index.html` directly still renders the hero hands: on `file://` the page loads an embedded data-URL copy of the sprite (`assets/js/hero-hands-data.js`) because browsers taint canvases that read local images. Fonts also fall back to system fonts on `file://` because of local font CORS rules; over HTTP the self-hosted WOFF2 files load normally.
 
 ### XAMPP
 
@@ -36,16 +39,20 @@ Then visit <http://localhost:8080/>.
 ├── assets/
 │   ├── css/styles.css         # All shared styling
 │   ├── data/contributions.json
-│   ├── img/                   # Icons, OG image, project screenshots
+│   ├── fonts/                 # Self-hosted Inter + JetBrains Mono WOFF2
+│   ├── img/                   # Icons, OG image, hero sprite, project screenshots
 │   └── js/
 │       ├── theme-init.js      # Early theme + reveal fallback
 │       ├── main.js            # Shared behaviour
 │       ├── home.js            # Hero canvas + typing
+│       ├── hero-hands-data.js # file:// fallback copy of the hero sprite
+│       ├── projects.js        # Screenshot viewer on projects.html
 │       └── contributions.js   # Activity heatmap renderer
 ├── certificates/              # Source certificates + optimized WebP copies
 ├── scripts/
 │   ├── fetch-contributions.mjs
-│   └── check-site.mjs         # Dependency-free site checks
+│   ├── check-site.mjs         # Dependency-free site checks
+│   └── smoke-test.mjs         # Optional Playwright browser smoke test
 ├── .github/workflows/         # Daily activity refresh + quality checks
 ├── .htaccess                  # Apache headers/CSP
 ├── vercel.json                # Vercel headers/CSP
@@ -73,18 +80,27 @@ node scripts/fetch-contributions.mjs
 
 ## Deployment
 
-The site is deployed as a static project on Vercel. Security headers and the CSP live in `vercel.json`; the Apache equivalents live in `.htaccess`.
+The site is deployed as a static project on Vercel. Security headers and the CSP live in `vercel.json`; the Apache equivalents live in `.htaccess`. Keep the two in sync — `scripts/check-site.mjs` fails if the headers or CSP drift apart. The CSP only permits same-origin styles, scripts, fonts and frames (`style-src 'self'; font-src 'self'`); add new assets locally instead of re-introducing a third-party host.
 
 If you move to a custom domain, update the canonical/OG URLs, `sitemap.xml`, `robots.txt`, and the contribution JSON-LD references.
 
 ## Quality checks
 
 ```bash
+for file in assets/js/*.js scripts/*.mjs; do node --check "$file"; done
 node scripts/check-site.mjs
 npx --yes html-validate@9.7.0 "*.html"
 ```
 
-The `Quality checks` workflow runs both on pushes to `main` and on pull requests. `check-site.mjs` verifies internal links and anchors, required metadata and JSON-LD syntax, duplicate IDs, heading structure, button types and `target="_blank"` safety.
+The `Quality checks` workflow runs the JavaScript syntax check, HTML validation and `check-site.mjs` on pushes to `main` and on pull requests. `check-site.mjs` verifies internal links and anchors, required metadata and JSON-LD syntax, duplicate IDs, heading structure, button types, `target="_blank"` safety, local CSS/font assets and that `vercel.json` and `.htaccess` carry identical security headers and a self-only CSP.
+
+An optional browser smoke test covers fonts, CSP, the hero canvas (animated and reduced-motion), the resume modal, command palette, mobile menu resize, heatmap keyboard access, short-landscape layout and the screenshot viewer. Run it locally with Playwright, or trigger the `Quality checks` workflow manually with `browser_smoke` enabled:
+
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+node scripts/smoke-test.mjs
+```
 
 ## Content and licensing
 
