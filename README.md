@@ -5,6 +5,7 @@ Static portfolio for Joseph B. Cavaneyro, focused on IT and cybersecurity.
 - Live site: <https://vercel-portfolio-pi-three.vercel.app/>
 - No build step and no runtime dependencies: plain HTML, CSS and JavaScript.
 - No third-party runtime requests: Inter (400/500/600) and JetBrains Mono (400/500) are self-hosted as Latin-subset WOFF2 files in `assets/fonts/`, and the CSP only allows `'self'`.
+- The homepage opens with a one-click entrance cover once per browser session. Entering opens the veil with a circular iris from the button (or a plain fade where CSS masks aren't available; reduced-motion skips the transition). Use the footer's **Replay intro** control or open `index.html?intro=1` to see it again.
 - Pages: `index.html`, `about.html`, `skills.html`, `certifications.html`, `projects.html`, `learning.html`, `contact.html`, plus `404.html`.
 
 ## Local preview
@@ -12,6 +13,8 @@ Static portfolio for Joseph B. Cavaneyro, focused on IT and cybersecurity.
 Open the site over HTTP, not `file://`. The GitHub activity card fetches `assets/data/contributions.json`, and browsers block that request on `file://`; the card will show its fallback instead.
 
 Opening `index.html` directly still renders the hero hands: on `file://` the page loads an embedded data-URL copy of the sprite (`assets/js/hero-hands-data.js`) because browsers taint canvases that read local images. Fonts also fall back to system fonts on `file://` because of local font CORS rules; over HTTP the self-hosted WOFF2 files load normally.
+
+The entrance cover is skipped for hash deep links such as `index.html#previews`, for repeat visits in the same tab (`sessionStorage` key `introSeen`), and when JavaScript is unavailable. Direct links to every other page are never gated.
 
 ### XAMPP
 
@@ -42,8 +45,9 @@ Then visit <http://localhost:8080/>.
 │   ├── fonts/                 # Self-hosted Inter + JetBrains Mono WOFF2
 │   ├── img/                   # Icons, OG image, hero sprite, project screenshots
 │   └── js/
-│       ├── theme-init.js      # Early theme + reveal fallback
+│       ├── theme-init.js      # Early theme + reveal/intro fallback
 │       ├── main.js            # Shared behaviour
+│       ├── intro.js           # Homepage entrance cover
 │       ├── home.js            # Hero canvas + typing
 │       ├── hero-hands-data.js # file:// fallback copy of the hero sprite
 │       ├── projects.js        # Screenshot viewer on projects.html
@@ -94,7 +98,7 @@ npx --yes html-validate@9.7.0 "*.html"
 
 The `Quality checks` workflow runs the JavaScript syntax check, HTML validation and `check-site.mjs` on pushes to `main` and on pull requests. `check-site.mjs` verifies internal links and anchors, required metadata and JSON-LD syntax, duplicate IDs, heading structure, button types, `target="_blank"` safety, local CSS/font assets and that `vercel.json` and `.htaccess` carry identical security headers and a self-only CSP.
 
-An optional browser smoke test covers fonts, CSP, the hero canvas (animated and reduced-motion), the resume modal, command palette, mobile menu resize, heatmap keyboard access, short-landscape layout and the screenshot viewer. Run it locally with Playwright, or trigger the `Quality checks` workflow manually with `browser_smoke` enabled:
+An optional browser smoke test covers the entrance cover (keyboard entry, session skip, replay and bypasses), fonts, CSP, the hero canvas (animated and reduced-motion), the resume modal, command palette, mobile menu resize, heatmap keyboard access, short-landscape layout and the screenshot viewer. Run it locally with Playwright, or trigger the `Quality checks` workflow manually with `browser_smoke` enabled:
 
 ```bash
 npm install --no-save playwright

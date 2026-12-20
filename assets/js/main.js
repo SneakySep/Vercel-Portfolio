@@ -156,7 +156,7 @@ function canFocus(el){
   return !!(el.getClientRects && el.getClientRects().length);
 }
 function openResume(returnTo){
-  if(!mback) return;
+  if(!mback || document.documentElement.classList.contains("intro-pending")) return;
   var target = returnTo || document.activeElement;
   lastFocus = canFocus(target) ? target : null;
   if(pdfFrame && !pdfFrame.getAttribute("src")){
@@ -490,6 +490,7 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
 
   var commands = [
     {label:"Home", hint:"index.html", run:function(){ dlg.close(); location.href = "index.html"; }},
+    {label:"Replay intro", hint:"Homepage entrance", run:function(){ dlg.close(); location.href = "index.html?intro=1"; }},
     {label:"About", hint:"Who I am", run:function(){ dlg.close(); location.href = "about.html"; }},
     {label:"Skills", hint:"Toolkit", run:function(){ dlg.close(); location.href = "skills.html"; }},
     {label:"Certifications", hint:"Credentials & training", run:function(){ dlg.close(); location.href = "certifications.html"; }},
@@ -551,6 +552,7 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
   }
   function openPalette(origin){
     if(dlg.open) return;
+    if(document.documentElement.classList.contains("intro-pending")) return;
     if(mback && mback.classList.contains("open")) return;
     var active = document.activeElement;
     var candidate = origin || (active && active !== document.body && active !== document.documentElement ? active : null);
@@ -596,6 +598,10 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
 
   var footNote = document.querySelector(".foot-note");
   if(footNote){
+    var footTools = document.createElement("span");
+    footTools.className = "foot-tools";
+    footNote.appendChild(footTools);
+
     quick = document.createElement("button");
     quick.type = "button";
     quick.className = "cmdk-link";
@@ -604,7 +610,14 @@ if(window.matchMedia && window.matchMedia("(hover:hover) and (pointer:fine)").ma
     quick.setAttribute("aria-expanded", "false");
     quick.innerHTML = 'Quick nav <kbd>' + modLabel + '</kbd>';
     quick.addEventListener("click", function(){ openPalette(quick); });
-    footNote.appendChild(quick);
+    footTools.appendChild(quick);
+
+    var replay = document.createElement("button");
+    replay.type = "button";
+    replay.className = "cmdk-link foot-replay";
+    replay.textContent = "Replay intro";
+    replay.addEventListener("click", function(){ location.href = "index.html?intro=1"; });
+    footTools.appendChild(replay);
   }
 })();
 

@@ -19,11 +19,28 @@ function revealCopy(){
   if(p) p.classList.add("in");
   if(c) c.classList.add("in");
 }
-/* safety net: never leave the hero copy hidden if the typing loop stalls */
-setTimeout(revealCopy, 3500);
-
 var SHEET_URL = "assets/img/hero-hands.webp";
 var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* The homepage cover owns the first paint. Hold the hero until it lifts,
+   then start the canvas, typing and logo stagger together. */
+var introPending = document.documentElement.classList.contains("intro-pending");
+var typingStarted = false;
+var logosStarted = false;
+function onIntroDone(){
+  if(!introPending) return;
+  introPending = false;
+  if(reduceMotion) paintStatic(); else startLoop();
+  startTyping();
+  startLogos();
+}
+window.addEventListener("intro:done", onIntroDone, {once:true});
+if(introPending){
+  /* Fail open if the intro script never dispatched its event. */
+  setTimeout(function(){
+    if(introPending && !document.documentElement.classList.contains("intro-pending")) onIntroDone();
+  }, 3000);
+}
 
 var LA=[0,.06,.47,.40], RA=[.53,.06,.47,.40], LB=[0,.55,.47,.40], RB=[.53,.55,.47,.40];
 var LOOP = 20;
@@ -145,7 +162,7 @@ function useFallbackTiles(){
   buildGlow(tile);
   tiles.LA = tiles.RA = tiles.LB = tiles.RB = tile;
   sheetLoaded = true;
-  if(reduceMotion) paintStatic();
+  if(reduceMotion || introPending) paintStatic();
 }
 
 var sheet = new Image();
@@ -160,7 +177,7 @@ sheet.onload = function(){
   buildGlow(tiles.LB);
   buildGlow(tiles.RB);
   sheetLoaded = true;
-  if(reduceMotion) paintStatic();
+  if(reduceMotion || introPending) paintStatic();
 };
 sheet.onerror = useFallbackTiles;
 
@@ -502,7 +519,7 @@ function paintStatic(){
   render(0);
 }
 function startLoop(){
-  if(reduceMotion || running || document.hidden || !heroVisible) return;
+  if(reduceMotion || introPending || running || document.hidden || !heroVisible) return;
   running = true;
   lastPaint = 0;
   rafId = requestAnimationFrame(loop);
@@ -529,7 +546,7 @@ function loop(now){
 refreshColors();
 function resizeAndPaint(){
   resize();
-  if(reduceMotion) paintStatic();
+  if(reduceMotion || introPending) paintStatic();
 }
 var rto;
 window.addEventListener("resize", function(){
@@ -537,7 +554,12 @@ window.addEventListener("resize", function(){
   rto = setTimeout(resizeAndPaint, 100);
 });
 resize();
-if(reduceMotion) paintStatic(); else startLoop();
+if(reduceMotion || introPending) paintStatic();
+if(!introPending){
+  startLoop();
+  startTyping();
+  startLogos();
+}
 
 /* only animate while the hero is on screen, and follow theme changes */
 if(window.MutationObserver){
@@ -604,7 +626,11 @@ canvas.addEventListener("pointerdown", function(e){
 });
 
 /* ---------- hero typing ---------- */
-(function typeHero(){
+function startTyping(){
+  if(typingStarted) return;
+  typingStarted = true;
+  /* safety net: never leave the hero copy hidden if the typing loop stalls */
+  setTimeout(revealCopy, 3500);
   var h1 = document.querySelector(".copy h1");
   if(!h1) return;
   var lines = h1.querySelectorAll(".l1,.l2");
@@ -712,10 +738,12 @@ canvas.addEventListener("pointerdown", function(e){
     else placeCaretAtStart();
   });
   setTimeout(typeNext, 260);
-})();
+}
 
 /* ---------- logo row stagger ---------- */
-(function staggerLogos(){
+function startLogos(){
+  if(logosStarted) return;
+  logosStarted = true;
   var logos = document.querySelectorAll(".logos .logo");
   if(!logos.length) return;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -732,5 +760,5 @@ canvas.addEventListener("pointerdown", function(e){
     });
   }, {threshold:.2});
   logos.forEach(function(l){ lo.observe(l); });
-})();
+}
 })();

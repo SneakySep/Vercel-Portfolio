@@ -35,6 +35,127 @@ body{
 #dots{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 #nav,.copy,.logos{position:relative;z-index:3}
 
+/* ---------- homepage entrance cover ---------- */
+@property --iris-r{syntax:"<length>";inherits:true;initial-value:0px}
+.intro-gate{
+  display:none;position:fixed;inset:0;z-index:250;overflow-y:auto;
+  color:var(--ink);text-align:center;cursor:default;
+  opacity:1;transition:opacity .5s ease;
+}
+.intro-gate::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:var(--bg);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+}
+html.intro-pending .intro-gate,
+.intro-gate.is-leaving{display:block}
+.intro-gate.is-leaving{opacity:0;pointer-events:none}
+html.intro-pending,
+html.intro-pending body,
+html.intro-leaving,
+html.intro-leaving body{overflow:hidden}
+html.intro-pending .copy,
+html.intro-pending .logos,
+html.intro-pending .scroll-hint,
+html.intro-pending #nav{visibility:hidden}
+.intro-inner{
+  position:relative;z-index:1;
+  min-height:100%;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:min(92vw,720px);margin:0 auto;
+  padding:clamp(24px,6vh,64px) clamp(22px,5vw,60px);
+  animation:introRise .65s cubic-bezier(.2,.7,.3,1) both;
+}
+@keyframes introRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.intro-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--mute);
+}
+.intro-kicker .dot{
+  width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none;
+  animation:pulse 2.4s ease-in-out infinite;
+}
+.intro-title{
+  margin-top:18px;font-weight:500;letter-spacing:-.045em;line-height:1.02;
+  font-size:clamp(40px,5.2vw,64px);text-wrap:balance;
+}
+.intro-desc{
+  margin-top:18px;max-width:440px;color:var(--sub);
+  font-size:clamp(14px,1.15vw,16px);line-height:1.6;
+}
+.intro-enter{
+  margin-top:clamp(24px,4vh,38px);
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:48px;padding:14px 26px;border:0;border-radius:999px;
+  background:var(--pill-bg);color:var(--pill-fg);
+  font-family:inherit;font-size:14px;font-weight:500;line-height:1;letter-spacing:-.01em;
+  cursor:pointer;box-shadow:0 10px 28px var(--accent-soft);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.intro-enter:hover{transform:translateY(-2px);box-shadow:0 14px 34px var(--accent-soft)}
+.intro-enter:active{transform:translateY(0)}
+.intro-enter span{display:inline-block;transition:transform .25s ease}
+.intro-enter:hover span{transform:translateX(3px)}
+.intro-enter:focus-visible{outline-offset:4px;border-radius:999px}
+.intro-hint{
+  margin-top:16px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+}
+.intro-gate.is-leaving .intro-kicker,
+.intro-gate.is-leaving .intro-title,
+.intro-gate.is-leaving .intro-desc,
+.intro-gate.is-leaving .intro-hint{
+  opacity:0;transform:translateY(-8px);
+  transition:opacity .16s ease,transform .2s ease;
+}
+.intro-gate.is-leaving .intro-enter{
+  opacity:0;transform:translateY(1px) scale(.96);
+  transition:opacity .18s ease,transform .18s ease;
+}
+.intro-gate.is-leaving .intro-enter span{transform:translateX(3px)}
+.intro-gate.is-leaving .intro-kicker .dot{animation:none}
+html.intro-iris .intro-gate{transition:none}
+html.intro-iris .intro-gate.is-leaving{
+  opacity:1;animation:introIris .68s cubic-bezier(.65,0,.35,1) .09s both;
+}
+html.intro-iris .intro-gate.is-leaving::before{
+  -webkit-mask-image:radial-gradient(circle at var(--iris-x,50%) var(--iris-y,61%),transparent 0,transparent var(--iris-r),#000 calc(var(--iris-r) + 1px));
+  mask-image:radial-gradient(circle at var(--iris-x,50%) var(--iris-y,61%),transparent 0,transparent var(--iris-r),#000 calc(var(--iris-r) + 1px));
+}
+html.intro-iris .intro-gate::after{
+  content:"";position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at var(--iris-x,50%) var(--iris-y,61%),transparent 0,transparent max(0px,calc(var(--iris-r) - 2px)),var(--accent) var(--iris-r),transparent calc(var(--iris-r) + 2px));
+}
+html.intro-iris .intro-gate.is-leaving::after{opacity:.8}
+@keyframes introIris{from{--iris-r:0px}to{--iris-r:150vmax}}
+@media (prefers-reduced-motion:reduce){
+  .intro-inner{animation:none}
+  .intro-gate{transition:none}
+  .intro-kicker .dot{animation:none}
+  .intro-enter,.intro-enter span{transition:none}
+  .intro-enter:hover,.intro-enter:hover span{transform:none}
+  .intro-gate.is-leaving .intro-kicker,
+  .intro-gate.is-leaving .intro-title,
+  .intro-gate.is-leaving .intro-desc,
+  .intro-gate.is-leaving .intro-hint,
+  .intro-gate.is-leaving .intro-enter{transition:none}
+  html.intro-iris .intro-gate.is-leaving{animation:none}
+}
+@media (max-width:520px){
+  .intro-inner{padding:32px 20px}
+  .intro-title{font-size:clamp(34px,10vw,48px)}
+  .intro-desc{font-size:14px;max-width:340px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .intro-inner{padding:18px 24px}
+  .intro-title{margin-top:10px;font-size:clamp(28px,4.6vw,40px)}
+  .intro-desc{margin-top:10px;max-width:520px;font-size:13px;line-height:1.45}
+  .intro-enter{margin-top:16px;min-height:42px;padding:11px 22px}
+  .intro-hint{margin-top:10px}
+}
+
 /* ---------- nav ---------- */
 #nav{
   position:absolute;top:0;left:0;right:0;z-index:10;
@@ -289,6 +410,7 @@ footer{border-top:1px solid var(--line2);padding:56px clamp(20px,6vw,80px) 40px;
 .foot-col a{display:block;color:var(--link);text-decoration:none;font-size:13.5px;padding:5px 0;cursor:pointer;transition:color .2s}
 .foot-col a:hover{color:var(--ink)}
 .foot-note{margin-top:44px;color:var(--faint);font-size:11.5px;font-family:var(--mono);letter-spacing:.04em;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.foot-tools{display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap}
 
 /* ---------- modal ---------- */
 .modal-back{

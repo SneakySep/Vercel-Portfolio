@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-page="home">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,6 +30,15 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Joseph B. Cavaneyro","alternateName":"J._seph","url":"https://vercel-portfolio-pi-three.vercel.app/","image":"https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png","jobTitle":"Information Technology Student","description":"4th-year Information Technology student specialising in security.","alumniOf":{"@type":"CollegeOrUniversity","name":"Bestlink College of the Philippines"},"knowsAbout":["Cybersecurity","Web application security","Python","FastAPI","Docker","Computer vision","Object detection"],"sameAs":["https://github.com/SneakySep","https://www.linkedin.com/in/joseph-cavaneyro-ab7b13448/","https://www.facebook.com/Lowkey.Monkey"]}</script>
 </head>
 <body class="home">
+<div class="intro-gate" id="introGate" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introDesc">
+  <div class="intro-inner">
+    <p class="intro-kicker"><span class="dot" aria-hidden="true"></span>J._seph · IT &amp; Cybersecurity</p>
+    <p class="intro-title" id="introTitle">Joseph B. Cavaneyro</p>
+    <p class="intro-desc" id="introDesc">4th-year Information Technology student specialising in security. Building and breaking web applications to learn how defence really works.</p>
+    <button type="button" class="intro-enter" id="introEnter">Enter portfolio <span aria-hidden="true">→</span></button>
+    <p class="intro-hint">Click or press Enter</p>
+  </div>
+</div>
 <a class="skip" href="#main">Skip to content</a>
 <nav id="nav" aria-label="Primary">
   <a class="brand" href="index.html" aria-label="J._seph — home">
@@ -190,6 +199,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="assets/js/main.js" defer></script>
+<script src="assets/js/intro.js" defer></script>
 <script src="assets/js/home.js" defer></script>
 </body>
 </html>

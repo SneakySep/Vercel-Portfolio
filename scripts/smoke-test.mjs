@@ -138,6 +138,18 @@ async function waitForHero(page) {
   }, null, { timeout: 10000 });
 }
 
+async function enterIntro(page) {
+  const gate = page.locator("#introGate");
+  if (await gate.isVisible()) {
+    await page.locator("#introEnter").click();
+    await page.waitForFunction(() => {
+      const el = document.getElementById("introGate");
+      return !document.documentElement.classList.contains("intro-pending") &&
+        el && getComputedStyle(el).display === "none";
+    });
+  }
+}
+
 function canvasSignature(page) {
   return page.evaluate(() => {
     const canvas = document.getElementById("dots");
@@ -161,6 +173,73 @@ try {
   const chromium = await loadChromium();
   browser = await chromium.launch({ args: ["--no-sandbox"] });
 
+  /* ---------- intro cover: first open, keyboard entry, session skip, replay ---------- */
+  const introCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const ipage = await introCtx.newPage();
+  watch(ipage, "intro", issues);
+  await ipage.goto(BASE + "index.html", { waitUntil: "networkidle" });
+  assert.equal(await ipage.locator("#introGate").isVisible(), true, "first homepage open should show the intro cover");
+  assert.equal(await ipage.evaluate(() => document.getElementById("main").inert), true, "page should be inert behind the intro");
+  await ipage.waitForFunction(() => document.activeElement && document.activeElement.id === "introEnter");
+  assert.equal(await ipage.locator(".copy h1 .ch").count(), 0, "hero typing should wait for the intro");
+  await ipage.keyboard.press("Control+k");
+  assert.equal(await ipage.evaluate(() => document.getElementById("cmdk").open), false, "palette shortcut should be blocked by the intro");
+  await ipage.keyboard.press("Tab");
+  assert.equal(await ipage.evaluate(() => document.activeElement.id), "introEnter", "Tab should stay on the intro control");
+  await ipage.keyboard.press("Escape");
+  assert.equal(await ipage.locator("#introGate").isVisible(), true, "Escape should not skip the intro");
+  await ipage.keyboard.press("Enter");
+  await ipage.waitForFunction(() => document.getElementById("introGate").classList.contains("is-leaving"));
+  const leaving = await ipage.evaluate(() => {
+    const gate = document.getElementById("introGate");
+    const before = getComputedStyle(gate, "::before");
+    return {
+      iris: document.documentElement.classList.contains("intro-iris"),
+      animation: getComputedStyle(gate).animationName,
+      mask: before.maskImage || before.webkitMaskImage,
+      inert: document.getElementById("main").inert
+    };
+  });
+  assert.equal(leaving.iris, true, "supported browsers should use the iris reveal");
+  assert.ok(leaving.animation.includes("introIris"), "enter should start the iris animation");
+  assert.ok(leaving.mask.includes("radial-gradient"), "iris should mask the veil with a radial reveal");
+  assert.equal(leaving.inert, true, "page should stay inert while the iris opens");
+  await ipage.waitForFunction(() => {
+    const gate = document.getElementById("introGate");
+    return !document.documentElement.classList.contains("intro-pending") &&
+      gate && getComputedStyle(gate).display === "none";
+  });
+  assert.equal(await ipage.evaluate(() => document.getElementById("main").inert), false, "page should become interactive after entering");
+  assert.equal(await ipage.evaluate(() => sessionStorage.getItem("introSeen")), "1", "entry should be remembered for the session");
+  await ipage.waitForFunction(() => document.activeElement && document.activeElement.id === "main");
+  await waitForHero(ipage);
+  assert.equal(await ipage.locator(".foot-replay").count(), 1, "footer should expose the Replay intro control");
+
+  await ipage.reload({ waitUntil: "networkidle" });
+  assert.equal(await ipage.locator("#introGate").isVisible(), false, "same-session reload should skip the intro");
+  await waitForHero(ipage);
+
+  await ipage.goto(BASE + "index.html?intro=1", { waitUntil: "networkidle" });
+  assert.equal(await ipage.locator("#introGate").isVisible(), true, "?intro=1 should force the intro");
+  assert.equal(await ipage.evaluate(() => new URL(location.href).searchParams.has("intro")), false, "?intro=1 should be cleaned from the URL");
+  await enterIntro(ipage);
+  await introCtx.close();
+
+  /* Hash deep links and no-JS visitors go straight to the site. */
+  const bypassCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const bpage = await bypassCtx.newPage();
+  await bpage.goto(BASE + "index.html#previews", { waitUntil: "networkidle" });
+  assert.equal(await bpage.locator("#introGate").isVisible(), false, "hash deep links should skip the intro");
+  assert.equal(await bpage.evaluate(() => document.getElementById("main").inert), false, "deep-linked page should not be inert");
+  await bypassCtx.close();
+
+  const nojsCtx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
+  const npage = await nojsCtx.newPage();
+  await npage.goto(BASE + "index.html", { waitUntil: "load" });
+  assert.equal(await npage.locator("#introGate").isVisible(), false, "no-JS visitors should not be blocked by the intro");
+  assert.equal(await npage.locator("#main").isVisible(), true, "no-JS visitors should see the page content");
+  await nojsCtx.close();
+
   /* ---------- desktop: fonts, CSP, hero, modal, palette ---------- */
   const desktop = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await desktop.newPage();
@@ -170,6 +249,7 @@ try {
   });
   watch(page, "home", issues);
   await page.goto(BASE + "index.html", { waitUntil: "networkidle" });
+  await enterIntro(page);
   await waitForHero(page);
   assert.equal(fileSpriteRequested, false, "HTTP pages should use hero-hands.webp, not the file:// fallback");
 
@@ -211,7 +291,7 @@ try {
   assert.equal(await trigger.getAttribute("aria-expanded"), "false");
   assert.ok(await trigger.evaluate((el) => el === document.activeElement), "palette close should restore focus to trigger");
 
-  const quick = page.locator(".cmdk-link");
+  const quick = page.locator(".cmdk-link:not(.foot-replay)");
   assert.equal(await quick.getAttribute("aria-haspopup"), "dialog");
   assert.equal(await quick.getAttribute("aria-controls"), "cmdk");
   await quick.click();
@@ -241,6 +321,7 @@ try {
   const mpage = await mobile.newPage();
   watch(mpage, "mobile", issues);
   await mpage.goto(BASE + "index.html", { waitUntil: "networkidle" });
+  await enterIntro(mpage);
   await mpage.click("#burger");
   assert.ok(await mpage.locator("#mmenu").evaluate((el) => el.classList.contains("open")));
   await mpage.setViewportSize({ width: 900, height: 800 });
@@ -261,6 +342,9 @@ try {
   const rpage = await reduced.newPage();
   watch(rpage, "reduced-motion", issues);
   await rpage.goto(BASE + "index.html", { waitUntil: "networkidle" });
+  assert.equal(await rpage.locator("#introGate").isVisible(), true, "reduced-motion visitors should still see the intro");
+  assert.equal(await rpage.evaluate(() => document.documentElement.classList.contains("intro-iris")), false, "reduced motion should skip the iris animation");
+  await enterIntro(rpage);
   await waitForHero(rpage);
   const before = await canvasSignature(rpage);
   assert.ok(before.lit > 20, "reduced-motion hero should still paint a static frame");
@@ -281,6 +365,7 @@ try {
   const filePage = await fileContext.newPage();
   filePage.on("pageerror", (err) => issues.push(`file-preview pageerror: ${err.message}`));
   await filePage.goto(pathToFileURL(join(ROOT, "index.html")).href, { waitUntil: "load" });
+  await enterIntro(filePage);
   await waitForHero(filePage);
   await filePage.waitForFunction(() => {
     const canvas = document.getElementById("dots");
@@ -333,6 +418,7 @@ try {
   const lpage = await landscape.newPage();
   watch(lpage, "landscape", issues);
   await lpage.goto(BASE + "index.html", { waitUntil: "networkidle" });
+  await enterIntro(lpage);
   await waitForHero(lpage);
   const ctaBox = await lpage.locator(".copy .cta").boundingBox();
   assert.ok(ctaBox && ctaBox.y >= 0 && ctaBox.y + ctaBox.height <= 390,
@@ -375,7 +461,7 @@ try {
   await lpage.waitForFunction(() => !document.getElementById("shotViewer").open);
 
   if (issues.length) throw new Error(`Browser reported problems:\n  - ${issues.join("\n  - ")}`);
-  console.log("Browser smoke test passed: fonts, CSP, hero, modal, palette, menu, heatmap, viewer, landscape.");
+  console.log("Browser smoke test passed: intro, fonts, CSP, hero, modal, palette, menu, heatmap, viewer, landscape.");
 } catch (err) {
   failed = true;
   console.error(err?.stack || String(err));
