@@ -268,6 +268,19 @@ document.addEventListener("keydown", function(e){
 
 /* ---------- project rows: native <details> disclosure ---------- */
 (function projectRows(){
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* closed rows show only the first four technologies */
+  document.querySelectorAll("details.res-row .stack[data-stack]").forEach(function(stack){
+    var items = stack.getAttribute("data-stack").split(" · ").filter(Boolean);
+    if(items.length <= 5){ stack.textContent = items.join(" · "); return; }
+    stack.textContent = items.slice(0, 4).join(" · ") + " ";
+    var more = document.createElement("span");
+    more.className = "more";
+    more.textContent = "+" + (items.length - 4) + " more";
+    stack.appendChild(more);
+  });
+
   document.querySelectorAll("details.res-row").forEach(function(row){
     var label = row.querySelector(".toggle");
     function setLabel(){
@@ -275,6 +288,28 @@ document.addEventListener("keydown", function(e){
     }
     row.addEventListener("toggle", setLabel);
     setLabel();
+
+    /* keep the title in view instead of letting the panel push it off-screen */
+    row.addEventListener("toggle", function(){
+      if(!row.open) return;
+      var top = row.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({top:top, behavior: reduce ? "auto" : "smooth"});
+    });
+  });
+})();
+
+/* lead card: open the matching accordion row and scroll to it */
+(function leadProjectLinks(){
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("[data-open-project]").forEach(function(link){
+    link.addEventListener("click", function(e){
+      e.preventDefault();
+      var row = document.getElementById(link.getAttribute("data-open-project"));
+      if(!row) return;
+      row.open = true;
+      var top = row.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({top:top, behavior: reduce ? "auto" : "smooth"});
+    });
   });
 })();
 
@@ -294,8 +329,7 @@ window.addEventListener("hashchange", openHashedProject);
   var rows = document.querySelectorAll("details.res-row");
   var status = document.getElementById("filterStatus");
   if(!buttons.length || !rows.length) return;
-  var labels = {all:"all", security:"security", web:"web", mobile:"mobile", desktop:"desktop", ml:"machine learning"};
-  function apply(filter){
+  var labels = {all:"all", security:"security", web:"web", mobile:"mobile", desktop:"desktop", ml:"machine learning"};  function apply(filter){
     var shown = 0;
     rows.forEach(function(row){
       var tags = (row.getAttribute("data-tags") || "").split(/\s+/);
@@ -321,6 +355,7 @@ window.addEventListener("hashchange", openHashedProject);
 })();
 
 /* ---------- skill filters ---------- */
+/* Legacy: skills.html now uses anchor sections instead of filters. */
 (function skillFilters(){
   var buttons = document.querySelectorAll("[data-skill-filter]");
   var tiles = document.querySelectorAll("#skills .tile[data-cat]");
