@@ -11,15 +11,16 @@
 <meta property="og:title" content="Learning — Joseph B. Cavaneyro (J._seph)">
 <meta property="og:description" content="Current study, targets and notes from building security projects.">
 <meta property="og:url" content="https://vercel-portfolio-pi-three.vercel.app/learning.html">
-<meta property="og:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png">
+<meta property="og:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og/learning.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="J._seph — Securing the Digital World.">
+<meta property="og:image:alt" content="Learning — always mid-study on something.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Learning — Joseph B. Cavaneyro (J._seph)">
 <meta name="twitter:description" content="Current study, targets and notes from building security projects.">
-<meta name="twitter:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og-image.png">
+<meta name="twitter:image" content="https://vercel-portfolio-pi-three.vercel.app/assets/img/og/learning.png">
 <link rel="canonical" href="https://vercel-portfolio-pi-three.vercel.app/learning.html">
+<link rel="alternate" type="application/rss+xml" title="J._seph — Write-ups" href="feed.xml">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -40,6 +41,7 @@
     <a class="link" href="certifications.html">Certifications</a>
     <a class="link" href="projects.html">Projects</a>
     <a class="link active" href="learning.html" aria-current="page">Learning</a>
+    <a class="link" href="now.html">Now</a>
     <a class="link" href="contact.html">Contact</a>
   <a class="signin" href="resume.pdf" data-resume>Resume</a>
   <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span><span></span></button>
@@ -53,6 +55,7 @@
   <a href="certifications.html">Certifications</a>
   <a href="projects.html">Projects</a>
   <a href="learning.html" aria-current="page">Learning</a>
+  <a href="now.html">Now</a>
   <a href="contact.html">Contact</a>
   <a href="resume.pdf" data-resume>Resume</a>
 </div>
@@ -73,42 +76,42 @@
 <section class="panel writeups" id="notes">
   <div class="kicker reveal"><span class="num">Notes</span> Write-ups</div>
   <h2 class="reveal">What I learned building the projects.</h2>
-  <p class="lede reveal">Five short notes on decisions that mattered — and the trade-offs behind them.</p>
+  <p class="lede reveal">Five short notes on decisions that mattered — and the trade-offs behind them. <a class="feed-link" href="feed.xml" type="application/rss+xml">RSS feed <span aria-hidden="true">↗</span></a></p>
   <div class="writeup-grid">
     <article class="writeup reveal" id="note-sast">
-      <span class="tag">AppSec · SAST Scanner</span>
+      <p class="writeup-meta"><span class="tag">AppSec · SAST Scanner</span><time datetime="2026-12-02">Dec 2, 2026</time></p>
       <h3>Auto-fix is a proposal, not a rewrite</h3>
       <p>The scanner's job is to make a fix easy to review, not to silently change someone's code. Every suggested patch is generated as a diff or a fixed-code archive, and the original upload is never modified. That constraint shaped the pipeline: findings are grouped by OWASP category, each fix carries a confidence level, and the user decides whether to apply it.</p>
       <p>The same idea applies to reporting. Results can leave as SARIF 2.1.0 for GitHub code scanning, or as a unified patch that fits a normal Git review. Security tooling earns trust by showing its work.</p>
       <a class="writeup-link" href="projects.html#sast-scanner">See the SAST Scanner <span aria-hidden="true">→</span></a>
     </article>
     <article class="writeup reveal" id="note-webalizer">
-      <span class="tag">Threat intel · Webalizer</span>
+      <p class="writeup-meta"><span class="tag">Threat intel · Webalizer</span><time datetime="2026-12-02">Dec 2, 2026</time></p>
       <h3>Designing around a rate limit</h3>
       <p>VirusTotal's API is generous, but not infinite. The triage service caches results for 24 hours, deduplicates in-flight requests, and uses a shared Redis token bucket plus per-key scan limits. A force-refresh cooldown and exponential backoff handle 429 and 5xx responses without hammering the upstream.</p>
       <p>Persisting VirusTotal analysis IDs makes retries safe: a worker can resume a scan instead of starting a new one. The lesson is that an external API is part of your threat model — quota exhaustion is an availability incident, not an edge case.</p>
       <a class="writeup-link" href="projects.html#webalizer">See Webalizer <span aria-hidden="true">→</span></a>
     </article>
     <article class="writeup reveal" id="note-pathguard">
-      <span class="tag">Desktop security · Windows Cleaner</span>
+      <p class="writeup-meta"><span class="tag">Desktop security · Windows Cleaner</span><time datetime="2026-12-02">Dec 2, 2026</time></p>
       <h3>Assume the path is hostile</h3>
       <p>A cleanup tool deletes files, so every path is untrusted input. PathGuard canonicalizes each target, rejects traversal sequences, resolves symlinks and checks that the final path stays inside an allowlisted root before anything is removed.</p>
       <p>The engine is covered by a 130-case xUnit suite, including the cases that are easy to forget: junctions, relative paths, and files that change between validation and deletion. Destructive features need deny-by-default behaviour and tests that try to break them.</p>
       <a class="writeup-link" href="projects.html#windows-cleaner">See Windows Cleaner <span aria-hidden="true">→</span></a>
     </article>
     <article class="writeup reveal" id="note-bittern">
-      <span class="tag">Computer vision · BITTERN</span>
+      <p class="writeup-meta"><span class="tag">Computer vision · BITTERN</span><time datetime="2026-12-03">Dec 3, 2026</time></p>
       <h3>Gate before you alert</h3>
       <p>An object detector is a suggestion engine, not a verdict. A single frame can turn a bush into a person or lose someone behind a fence. BITTERN only reports a threat after the same ByteTrack identity stays inside an ROI polygon for five consecutive processed frames. One-frame false positives never reach the database, the evidence recorder or the alert channel.</p>
       <p>The gate also shapes the alert policy. Cooldowns are keyed on camera, class and track, so a lingering person alerts once; a suppressed duplicate never extends the cooldown and mutes the camera indefinitely. If ByteTrack temporarily drops an ID, an IoU fallback keeps the temporal identity alive. Evidence is written only after confirmation, which keeps the expensive JPEG/MP4 path off the hot loop.</p>
       <a class="writeup-link" href="projects.html#bittern">See BITTERN <span aria-hidden="true">→</span></a>
     </article>
     <article class="writeup reveal" id="note-perseverance">
-      <span class="tag">AppSec · Perseverance</span>
+      <p class="writeup-meta"><span class="tag">AppSec · Perseverance</span><time datetime="2026-12-16">Dec 16, 2026</time></p>
       <h3>Scope first, scan second</h3>
       <p>A pentest tool that will point at any URL is a liability, not a feature. Perseverance puts an authorisation registry in front of every scan: loopback and RFC1918 hosts are allowed automatically, while a public host needs either a DNS TXT ownership proof or a recorded engagement scope with an expiry and optional rate cap. The worker re-checks the registry on every run, so revoking a record blocks the next scan immediately.</p>
-      <p>The other half is making hundreds of raw alerts from ZAP, Semgrep and Trivy comparable. Every result is normalised into one <code>UnifiedFinding</code> model with CWEs, OWASP categories and CVSS, then fingerprinted, deduplicated and diffed against the previous baseline. A finding is NEW, EXISTING or RESOLVED rather than re-reported, which is what lets the CI job fail on genuinely new HIGH or CRITICAL issues instead of the same backlog every time.</p>
-      <p>Passive is the default for a reason. Escalating to active scanning or nuclei needs an explicit <code>authorization_acknowledged</code> flag, destructive URL patterns and static assets are excluded before the spider or active scanner starts, and every ZAP phase runs under its own budget so a slow target cannot leave scanners working in the background. The Flight plan runs a preflight scope check before anything is queued.</p>
+      <p>The other half is making hundreds of raw alerts from ZAP, Semgrep, Gitleaks, Trivy, Nmap, testssl.sh, nuclei, Katana + Arjun, dalfox and Schemathesis comparable. Every result is normalised into one <code>UnifiedFinding</code> model with CWEs, OWASP categories and CVSS, then fingerprinted, deduplicated and diffed against the previous baseline. A finding is NEW, EXISTING or RESOLVED rather than re-reported, which is what lets the CI job fail on genuinely new HIGH or CRITICAL issues instead of the same backlog every time. CVE-bearing findings are also enriched with FIRST EPSS exploit probability and CISA KEV status — cached for six hours with stale fallback and offline-safe degradation — so exploit likelihood sits beside CVSS in every export.</p>
+      <p>Passive is the default for a reason. Escalating to active scanning, nuclei, Nmap, testssl.sh, Katana + Arjun discovery, dalfox or Schemathesis needs an explicit <code>authorization_acknowledged</code> flag; fixed flag profiles, destructive URL patterns and static assets are excluded before a stage starts, and each stage runs under its own timeout so a slow target cannot leave scanners working in the background. The Flight plan runs a preflight scope check before anything is queued.</p>
       <a class="writeup-link" href="projects.html#perseverance">See Perseverance <span aria-hidden="true">→</span></a>
     </article>
   </div>
@@ -127,6 +130,7 @@
     <div class="foot-col">
       <p class="foot-label">Learning</p>
       <a href="learning.html">Current study</a>
+      <a href="now.html">Now</a>
       <button type="button" class="foot-toast" data-toast="Currently pursuing a Bachelor of Science in Information Technology at Bestlink College of the Philippines.">BSIT Student</button>
       <button type="button" class="foot-toast" data-toast="Focusing on security and web development.">Security</button>
     </div>

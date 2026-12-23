@@ -69,6 +69,65 @@ var mask, maskCtx, maskData = null;
 var seedArr, fadeArr, bSinArr, bCosArr;
 var sheetLoaded = false;
 
+/* Per-frame scratch, allocated once and reused so the render loop does not
+   churn the garbage collector. Circles are batched into flat coordinate
+   arrays: every dot shares one fill colour, and opaque same-colour fills
+   composite identically regardless of draw order, so a single bucket per
+   colour is exact. */
+var dotX = null, dotY = null, dotR = null, dotN = 0;
+var accX = null, accY = null, accR = null, accN = 0;
+/* Per-level buckets: the original painted one level at a time, so overlapping
+   antialiased edges composited in that order. Keeping the split reproduces it. */
+var lvlN = new Uint32Array(5);
+var lvlStart = new Uint32Array(6);
+var accLvlN = new Uint32Array(5);
+var lvlOf = null, accLvlOf = null;
+var cxArr = null;          /* Float64Array(cols): (i+0.5)*step        */
+var shiftArr = null;       /* Int8Array(rows): per-row jitter          */
+var rip = [];              /* reused ripple descriptors                */
+
+function ensureDots(need){
+  if(dotX && dotX.length >= need) return;
+  var cap = 1024;
+  while(cap < need) cap *= 2;
+  dotX = new Float64Array(cap);
+  dotY = new Float64Array(cap);
+  dotR = new Float64Array(cap);
+  lvlOf = new Uint8Array(cap);
+}
+function ensureAcc(need){
+  if(accX && accX.length >= need) return;
+  var cap = 1024;
+  while(cap < need) cap *= 2;
+  accX = new Float64Array(cap);
+  accY = new Float64Array(cap);
+  accR = new Float64Array(cap);
+  accLvlOf = new Uint8Array(cap);
+}
+
+/* The original issued one fill() per size level, in ascending order. Emitting
+   the same four paths keeps overlapping antialiased edges identical. */
+function fillByLevel(g, xs, ys, rs, lvls, n, color){
+  if(!n) return;
+  var k;
+  var counts = lvlN, starts = lvlStart;
+  counts[0] = counts[1] = counts[2] = counts[3] = counts[4] = 0;
+  for(k = 0; k < n; k++) counts[lvls[k]]++;
+  var acc = 0;
+  for(k = 1; k < 5; k++){ starts[k] = acc; acc += counts[k]; }
+  g.fillStyle = color;
+  for(k = 1; k < 5; k++){
+    if(!counts[k]) continue;
+    g.beginPath();
+    var from = starts[k], to = from + counts[k];
+    for(var q = from; q < to; q++){
+      g.moveTo(xs[q] + rs[q], ys[q]);
+      g.arc(xs[q], ys[q], rs[q], 0, 6.2832);
+    }
+    g.fill();
+  }
+}
+
 /* pointer interaction state */
 var px=-9999, py=-9999, pActive=false;
 var ripples=[]; // {x,y,t0}
@@ -224,6 +283,11 @@ function resize(){
   fadeArr = new Float32Array(n);
   bSinArr = new Float32Array(n);
   bCosArr = new Float32Array(n);
+  cxArr = new Float64Array(cols);
+  for(var ci=0; ci<cols; ci++) cxArr[ci] = (ci+0.5)*step;
+  shiftArr = new Int8Array(rows);
+  dotN = 0;
+  accN = 0;
   var qzc = portrait ? 0.33 : 0.385;
   var qzw = portrait ? 0.44 : 0.2;
   for(var j=0;j<rows;j++){
@@ -339,18 +403,18 @@ function render(rawT){
   var tick = Math.floor(t*7);
 
   var half = cols/2;
-  var paths = [null, new Path2D(), new Path2D(), new Path2D(), new Path2D()];
-  var accentPaths = [null, new Path2D(), new Path2D(), new Path2D(), new Path2D()];
-  var counts = [0, 0, 0, 0, 0];
-  var accentCounts = [0, 0, 0, 0, 0];
+  /* Reset the reused coordinate buckets rather than allocating per frame. */
+  var cap = rows*cols;
+  ensureDots(cap);
+  dotN = 0;
+  accN = 0;
 
-  var shifts = new Array(rows);
   for(var j=0;j<rows;j++){
-    shifts[j] = hash(j,tick) > 0.965 ? Math.round((hash(tick,j)-0.5)*8) : 0;
+    shiftArr[j] = hash(j,tick) > 0.965 ? Math.round((hash(tick,j)-0.5)*8) : 0;
   }
 
   /* active ripples: age in seconds, with bounding boxes for fast rejection */
-  var rip = [];
+  rip.length = 0;
   for(var r0=ripples.length-1;r0>=0;r0--){
     var age = rawT - ripples[r0].t0;
     if(age > RIPPLE_LIFE) ripples.splice(r0,1);
@@ -373,7 +437,7 @@ function render(rawT){
   var hasRip = rip.length > 0;
 
   for(var j2=0;j2<rows;j2++){
-    var shift = shifts[j2];
+    var shift = shiftArr[j2];
     var y = (j2+0.5)*rowStep;
     var rowBase = j2*tw*4;
     var bOffset = rowBase + cols*4;
@@ -409,7 +473,7 @@ function render(rawT){
 
       /* --- pointer repel: dots near cursor shrink away --- */
       if(pActiveNow){
-        cxDot = (i+0.5)*step;
+        cxDot = cxArr[i];
         var dxp = cxDot - pX, dyp = y - pY;
         var d2 = dxp*dxp + dyp*dyp;
         if(d2 < HALO_OUTER*HALO_OUTER){
@@ -430,7 +494,7 @@ function render(rawT){
 
       /* --- click ripples: expanding ring that excites dots --- */
       if(anyRipRow){
-        if(!cxDot) cxDot = (i+0.5)*step;
+        if(!cxDot) cxDot = cxArr[i];
         for(var rr=0; rr<rip.length; rr++){
           var rp = rip[rr];
           if(y < rp.minY || y > rp.maxY || cxDot < rp.minX || cxDot > rp.maxX) continue;
@@ -447,29 +511,20 @@ function render(rawT){
 
       var li = v >= 0.87 ? 4 : v >= 0.65 ? 3 : v >= 0.39 ? 2 : v >= 0.13 ? 1 : 0;
       if(!li) continue;
-      if(!cxDot) cxDot = (i+0.5)*step;
+      if(!cxDot) cxDot = cxArr[i];
       var rad = (li===1) ? R*0.38 : R*LEVELS[li];
-      paths[li].moveTo(cxDot + rad, y);
-      paths[li].arc(cxDot, y, rad, 0, 6.2832);
-      counts[li]++;
+      dotX[dotN] = cxDot; dotY[dotN] = y; dotR[dotN] = rad; lvlOf[dotN] = li; dotN++;
       if(warm > 0.18){
-        accentPaths[li].moveTo(cxDot + rad, y);
-        accentPaths[li].arc(cxDot, y, rad, 0, 6.2832);
-        accentCounts[li]++;
+        ensureAcc(cap);
+        accX[accN] = cxDot; accY[accN] = y; accR[accN] = rad; accLvlOf[accN] = li; accN++;
       }
     }
   }
 
-  ctx.fillStyle = dotColor;
-  for(var li2=1; li2<paths.length; li2++){
-    if(counts[li2]) ctx.fill(paths[li2]);
-  }
-  for(var la=1; la<accentPaths.length; la++){
-    if(accentCounts[la]){
-      ctx.fillStyle = accentColor;
-      ctx.fill(accentPaths[la]);
-    }
-  }
+  /* Fill level by level, in the same order the original loop did, so
+     overlapping antialiased edges composite identically. */
+  fillByLevel(ctx, dotX, dotY, dotR, lvlOf, dotN, dotColor);
+  if(accN) fillByLevel(ctx, accX, accY, accR, accLvlOf, accN, accentColor);
 
   /* ripple sparks: a short-lived accent dust on click */
   if(sparks.length){

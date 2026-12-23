@@ -6,7 +6,9 @@ Static portfolio for Joseph B. Cavaneyro, focused on IT and cybersecurity.
 - No build step and no runtime dependencies: plain HTML, CSS and JavaScript.
 - No third-party runtime requests: Inter (400/500/600) and JetBrains Mono (400/500) are self-hosted as Latin-subset WOFF2 files in `assets/fonts/`, and the CSP only allows `'self'`.
 - The homepage opens with a one-click entrance cover once per browser session. Entering opens the veil with a circular iris from the button (or a plain fade where CSS masks aren't available; reduced-motion skips the transition). Use the footer's **Replay intro** control or open `index.html?intro=1` to see it again.
-- Pages: `index.html`, `about.html`, `skills.html`, `certifications.html`, `projects.html`, `learning.html`, `contact.html`, plus `404.html`.
+- Pages: `index.html`, `about.html`, `skills.html`, `certifications.html`, `projects.html`, `learning.html`, `contact.html`, `now.html`, plus `404.html`.
+- RSS: `feed.xml` carries the write-ups from `learning.html`; every page advertises it with a discovery `<link>` (the 404 page is the one exception).
+- Per-project share pages live in `projects/<id>.html` so link previews work on services that do not run JavaScript. See [Sharing a project](#sharing-a-project).
 
 ## Local preview
 
@@ -38,12 +40,16 @@ Then visit <http://localhost:8080/>.
 
 ```text
 .
-├── *.html                     # Pages, including 404.html
+├── *.html                     # Pages, including 404.html and now.html
+├── feed.xml                   # RSS 2.0 feed of the learning write-ups
+├── projects/                  # Per-project share pages (OG metadata + redirect)
+│   └── <project-id>.html
 ├── assets/
-│   ├── css/styles.css         # All shared styling
+│   ├── css/styles.css         # All shared styling + design tokens
 │   ├── data/contributions.json
 │   ├── fonts/                 # Self-hosted Inter + JetBrains Mono WOFF2
-│   ├── img/                   # Icons, OG image, hero sprite, project screenshots
+│   ├── img/                   # Icons, hero sprite, project screenshots
+│   │   └── og/                # Social cards: page-level, plus og/projects/
 │   └── js/
 │       ├── theme-init.js      # Early theme + reveal/intro fallback
 │       ├── main.js            # Shared behaviour
@@ -51,6 +57,7 @@ Then visit <http://localhost:8080/>.
 │       ├── home.js            # Hero canvas + typing
 │       ├── hero-hands-data.js # file:// fallback copy of the hero sprite
 │       ├── projects.js        # Screenshot viewer on projects.html
+│       ├── certificates.js    # Certificate viewer on certifications.html
 │       └── contributions.js   # Activity heatmap renderer
 ├── certificates/              # Source certificates + optimized WebP copies
 ├── scripts/
@@ -82,6 +89,41 @@ Run the fetch locally with:
 node scripts/fetch-contributions.mjs
 ```
 
+## Contributing write-ups
+
+The write-ups on `learning.html` are also published as RSS at `feed.xml`. It is hand-maintained rather than generated, so adding a note means updating both places:
+
+1. Add the `<article class="writeup" id="note-…">` to `learning.html`, including a `<time datetime="YYYY-MM-DD">`.
+2. Add a matching `<item>` to `feed.xml` whose `<guid>` ends in `#note-…`.
+
+`scripts/check-site.mjs` cross-checks the two: it fails if a write-up has no feed item, if an item points at a missing anchor, or if an item link or date is malformed.
+
+## Sharing a project
+
+Services that build link previews (LinkedIn, Slack, Discord, iMessage) do not run JavaScript and do not follow `#fragment` URLs. Since every project lives as a section on `projects.html`, a shared `projects.html#webalizer` link would always show the generic Projects card.
+
+To fix that, each project has a small share page at `projects/<id>.html`:
+
+- it carries that project's own `og:title`, `og:description`, `og:image` and canonical URL;
+- it is `noindex, follow`, because it duplicates content that properly lives on `projects.html`;
+- it immediately redirects to `projects.html#<id>` via `<meta http-equiv="refresh">` and `location.replace`, so human visitors still land in the right place.
+
+The cards themselves live in `assets/img/og/projects/<id>.png` (1200×630).
+
+**To share a specific project, use the share page URL**, not the anchored URL:
+
+```text
+https://vercel-portfolio-pi-three.vercel.app/projects/webalizer.html
+```
+
+When you add a project to `projects.html`, add its share page and card too. `check-site.mjs` verifies every project id has a share page with matching metadata, a resolvable image, `noindex`, and a link back to its section, and it flags card images with no matching project.
+
+## Certificate viewer
+
+`certifications.html` loads `assets/js/certificates.js`, which opens each certificate in a `<dialog>` built from the page's own markup. It reads the surrounding title, issuer and date, so new certificates need no JavaScript changes — just the same `.course-thumb` / `.cred-thumb` structure.
+
+The viewer is progressive enhancement only: every thumbnail remains a real link to the full image, so modifier-clicks and no-JS visitors keep working. Keyboard support covers arrows, Home/End, swipe, Esc, and focus is returned to the trigger on close.
+
 ## Deployment
 
 The site is deployed as a static project on Vercel. Security headers and the CSP live in `vercel.json`; the Apache equivalents live in `.htaccess`. Keep the two in sync — `scripts/check-site.mjs` fails if the headers or CSP drift apart. The CSP only permits same-origin styles, scripts, fonts and frames (`style-src 'self'; font-src 'self'`); add new assets locally instead of re-introducing a third-party host.
@@ -97,6 +139,12 @@ npx --yes html-validate@9.7.0 "*.html"
 ```
 
 The `Quality checks` workflow runs the JavaScript syntax check, HTML validation and `check-site.mjs` on pushes to `main` and on pull requests. `check-site.mjs` verifies internal links and anchors, required metadata and JSON-LD syntax, duplicate IDs, heading structure, button types, `target="_blank"` safety, local CSS/font assets and that `vercel.json` and `.htaccess` carry identical security headers and a self-only CSP.
+
+It also guards the newer surfaces:
+
+- **RSS** — `feed.xml` parses as RSS 2.0, every write-up on `learning.html` has a feed item, item links are absolute HTTPS, and dates are parseable.
+- **Share pages** — each project id has a `projects/<id>.html` with the right `og:image`, canonical, `noindex` and a resolvable card image; orphaned cards are flagged.
+- **Feed discovery** — every page (except 404) advertises the feed and the target file exists.
 
 An optional browser smoke test covers the entrance cover (keyboard entry, session skip, replay and bypasses), fonts, CSP, the hero canvas (animated and reduced-motion), the resume modal, command palette, mobile menu resize, heatmap keyboard access, short-landscape layout and the screenshot viewer. Run it locally with Playwright, or trigger the `Quality checks` workflow manually with `browser_smoke` enabled:
 

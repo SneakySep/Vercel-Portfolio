@@ -8,6 +8,7 @@ var rows = document.querySelectorAll("details.res-row");
 if(!rows.length) return;
 
 var projects = [];
+var projectById = {};
 
 rows.forEach(function(row){
   var shotsWrap = row.querySelector(".shots");
@@ -18,6 +19,7 @@ rows.forEach(function(row){
   var idxEl = row.querySelector(".idx");
   var titleEl = row.querySelector(".res-head .t");
   var project = {
+    id: row.id,
     idx: idxEl ? idxEl.textContent.trim() : "",
     title: titleEl ? titleEl.textContent.trim() : "Project",
     wide: shotsWrap.classList.contains("wide"),
@@ -36,6 +38,7 @@ rows.forEach(function(row){
 
   var pIndex = projects.length;
   projects.push(project);
+  if(project.id) projectById[project.id] = pIndex;
   shotsWrap.classList.add("sv-ready");
 
   links.forEach(function(a, i){
@@ -54,6 +57,29 @@ rows.forEach(function(row){
 });
 
 if(!projects.length) return;
+
+/* Extra screenshot triggers elsewhere on the page, such as the lead card image. */
+document.querySelectorAll("[data-viewer-target]").forEach(function(trigger){
+  var target = (trigger.getAttribute("data-viewer-target") || "").replace(/^#/, "");
+  var pIndex = projectById[target];
+  if(pIndex === undefined) return;
+
+  var project = projects[pIndex];
+  var href = trigger.getAttribute("href");
+  var shotIndex = 0;
+  if(href){
+    for(var i = 0; i < project.shots.length; i++){
+      if(project.shots[i].href === href){ shotIndex = i; break; }
+    }
+  }
+
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.addEventListener("click", function(e){
+    if(e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openViewer(pIndex, shotIndex, trigger);
+  });
+});
 
 /* ---------- dialog shell ---------- */
 var dlg = document.createElement("dialog");

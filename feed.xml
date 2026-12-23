@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>J._seph — Write-ups</title>
+    <link>https://vercel-portfolio-pi-three.vercel.app/learning.html</link>
+    <description>Short notes on the decisions behind Joseph B. Cavaneyro's security, backend and computer-vision projects.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 16 Dec 2026 09:00:00 GMT</lastBuildDate>
+    <atom:link href="https://vercel-portfolio-pi-three.vercel.app/feed.xml" rel="self" type="application/rss+xml" />
+    <generator>Hand-maintained</generator>
+    <item>
+      <title>Scope first, scan second</title>
+      <link>https://vercel-portfolio-pi-three.vercel.app/learning.html#note-perseverance</link>
+      <guid isPermaLink="true">https://vercel-portfolio-pi-three.vercel.app/learning.html#note-perseverance</guid>
+      <pubDate>Wed, 16 Dec 2026 09:00:00 GMT</pubDate>
+      <category>AppSec · Perseverance</category>
+      <description>A pentest tool that will point at any URL is a liability, not a feature. Perseverance puts an authorisation registry in front of every scan: loopback and RFC1918 hosts are allowed automatically, while a public host needs a DNS TXT ownership proof or a recorded engagement scope.</description>
+    </item>
+    <item>
+      <title>Gate before you alert</title>
+      <link>https://vercel-portfolio-pi-three.vercel.app/learning.html#note-bittern</link>
+      <guid isPermaLink="true">https://vercel-portfolio-pi-three.vercel.app/learning.html#note-bittern</guid>
+      <pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
+      <category>Computer vision · BITTERN</category>
+      <description>An object detector is a suggestion engine, not a verdict. A single frame can turn a bush into a person or lose someone behind a fence. BITTERN only reports a threat after the same ByteTrack identity stays inside an ROI polygon for five consecutive processed frames.</description>
+    </item>
+    <item>
+      <title>Assume the path is hostile</title>
+      <link>https://vercel-portfolio-pi-three.vercel.app/learning.html#note-pathguard</link>
+      <guid isPermaLink="true">https://vercel-portfolio-pi-three.vercel.app/learning.html#note-pathguard</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <category>Desktop security · Windows Cleaner</category>
+      <description>A cleanup tool deletes files, so every path is untrusted input. PathGuard canonicalizes each target, rejects traversal sequences, resolves symlinks and checks that the final path stays inside an allowlisted root before anything is removed.</description>
+    </item>
+    <item>
+      <title>Designing around a rate limit</title>
+      <link>https://vercel-portfolio-pi-three.vercel.app/learning.html#note-webalizer</link>
+      <guid isPermaLink="true">https://vercel-portfolio-pi-three.vercel.app/learning.html#note-webalizer</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <category>Threat intel · Webalizer</category>
+      <description>VirusTotal's API is generous, but not infinite. The triage service caches results for 24 hours, deduplicates in-flight requests, and uses a shared Redis token bucket plus per-key scan limits.</description>
+    </item>
+    <item>
+      <title>Auto-fix is a proposal, not a rewrite</title>
+      <link>https://vercel-portfolio-pi-three.vercel.app/learning.html#note-sast</link>
+      <guid isPermaLink="true">https://vercel-portfolio-pi-three.vercel.app/learning.html#note-sast</guid>
+      <pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+      <category>AppSec · SAST Scanner</category>
+      <description>The scanner's job is to make a fix easy to review, not to silently change someone's code. Every suggested patch is generated as a diff or a fixed-code archive, and the original upload is never modified.</description>
+    </item>
+  </channel>
+</rss>

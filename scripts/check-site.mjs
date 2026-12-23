@@ -271,6 +271,119 @@ for (const cssFile of ["assets/css/styles.css"]) {
   }
 }
 
+/* ---------- RSS feed ----------
+   Hand-maintained, so guard the structure: required channel elements, a
+   parseable build date, one item per write-up, stable absolute permalinks,
+   and RFC-822 item dates. */
+const feedPath = join(ROOT, "feed.xml");
+if (!existsSync(feedPath)) {
+  error("feed.xml", "missing RSS feed");
+} else {
+  const feed = readFileSync(feedPath, "utf8");
+  if (!/^<\?xml version="1\.0" encoding="UTF-8"\?>/.test(feed.trim())) {
+    error("feed.xml", "missing XML declaration or not UTF-8");
+  }
+  if (!/<rss version="2\.0"/.test(feed)) error("feed.xml", "root element is not RSS 2.0");
+
+  for (const tag of ["title", "link", "description", "lastBuildDate"]) {
+    if (!new RegExp(`<channel>[\\s\\S]*<${tag}>`).test(feed)) {
+      error("feed.xml", `channel is missing <${tag}>`);
+    }
+  }
+
+  const buildDate = feed.match(/<lastBuildDate>([^<]+)<\/lastBuildDate>/)?.[1];
+  if (buildDate && Number.isNaN(Date.parse(buildDate))) {
+    error("feed.xml", `unparseable lastBuildDate: ${buildDate}`);
+  }
+
+  const items = [...feed.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+  if (!items.length) error("feed.xml", "feed has no items");
+
+  /* Every write-up on learning.html should have an item pointing at its anchor. */
+  const learning = readFileSync(join(ROOT, "learning.html"), "utf8");
+  const noteIds = [...learning.matchAll(/<article[^>]*class="writeup[^"]*"[^>]*id="(note-[a-z]+)"/g)].map((m) => m[1]);
+  if (noteIds.length) {
+    const guids = items.map((i) => i.match(/<guid[^>]*>([^<]+)<\/guid>/)?.[1] ?? "");
+    for (const id of noteIds) {
+      if (!guids.some((g) => g.endsWith("#" + id))) {
+        error("feed.xml", `no feed item links to learning.html#${id}`);
+      }
+    }
+    if (items.length !== noteIds.length) {
+      warning("feed.xml", `${items.length} item(s) but ${noteIds.length} write-up(s) on learning.html`);
+    }
+  }
+
+  for (const [i, item] of items.entries()) {
+    const link = item.match(/<link>([^<]+)<\/link>/)?.[1];
+    if (!link) error("feed.xml", `item ${i + 1} has no <link>`);
+    else if (!/^https:\/\//.test(link)) error("feed.xml", `item ${i + 1} link is not absolute HTTPS: ${link}`);
+
+    const pub = item.match(/<pubDate>([^<]+)<\/pubDate>/)?.[1];
+    if (!pub) error("feed.xml", `item ${i + 1} has no <pubDate>`);
+    else if (Number.isNaN(Date.parse(pub))) error("feed.xml", `item ${i + 1} pubDate is unparseable: ${pub}`);
+
+    if (!/<title>[^<]+<\/title>/.test(item)) error("feed.xml", `item ${i + 1} has no <title>`);
+    if (!/<description>[^<]+<\/description>/.test(item)) error("feed.xml", `item ${i + 1} has no <description>`);
+  }
+}
+
+/* Every page should advertise the feed, and the link target must exist. */
+for (const page of pages) {
+  if (page === "404.html") continue;
+  const html = readFileSync(join(ROOT, page), "utf8");
+  const m = html.match(/<link[^>]*rel="alternate"[^>]*type="application\/rss\+xml"[^>]*href="([^"]+)"/);
+  if (!m) error(page, "missing RSS discovery link");
+  else if (!fileExistsExact(resolve(ROOT, m[1]))) error(page, `RSS discovery link points at missing file: ${m[1]}`);
+}
+
+/* ---------- per-project share pages ----------
+   These exist purely so crawlers see the right Open Graph tags, then send
+   humans to projects.html#<id>. Guard that every page is wired correctly. */
+const projectsHtml = readFileSync(join(ROOT, "projects.html"), "utf8");
+const projectIds = [...projectsHtml.matchAll(/<details class="res-row[^"]*" id="([^"]+)"/g)].map((m) => m[1]);
+const shareDir = join(ROOT, "projects");
+
+for (const id of projectIds) {
+  const rel = `projects/${id}.html`;
+  const abs = join(ROOT, rel);
+
+  if (!existsSync(abs)) { error(rel, "missing share page for project"); continue; }
+
+  const html = readFileSync(abs, "utf8");
+  const expectImage = `/assets/img/og/projects/${id}.png`;
+  const expectCanonical = `projects.html#${id}`;
+
+  const image = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]*)"/)?.[1] ?? "";
+  if (!image.endsWith(expectImage)) error(rel, `og:image should end with ${expectImage}`);
+
+  const canonical = html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]*)"/)?.[1] ?? "";
+  if (!canonical.endsWith(expectCanonical)) error(rel, `canonical should end with ${expectCanonical}`);
+
+  if (!/<meta[^>]*name="robots"[^>]*content="[^"]*noindex/.test(html)) {
+    error(rel, "share page should be noindex (it duplicates projects.html)");
+  }
+
+  if (!html.includes(`projects.html#${id}`)) error(rel, "share page does not link back to its section");
+
+  const imgLocal = resolve(ROOT, stripQuery(new URL(image).pathname).replace(/^\/+/, ""));
+  if (!fileExistsExact(imgLocal)) error(rel, `og:image file is missing: ${image}`);
+
+  for (const prop of ["og:title", "og:description", "og:url"]) {
+    if (!html.includes(`property="${prop}"`)) error(rel, `missing ${prop}`);
+  }
+}
+
+/* Every generated card should correspond to a real project. */
+const ogDir = join(ROOT, "assets/img/og/projects");
+if (existsSync(ogDir)) {
+  for (const file of readdirSync(ogDir)) {
+    if (!file.endsWith(".png")) continue;
+    const id = file.slice(0, -4);
+    if (!projectIds.includes(id)) error(`assets/img/og/projects/${file}`, "no matching project id on projects.html");
+  }
+}
+
 if (warnings.length) {
   console.warn(`\n${warnings.length} warning(s):`);
   for (const message of warnings) console.warn(`  ! ${message}`);
