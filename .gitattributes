@@ -1,0 +1,12 @@
+# Normalise line endings so diffs stay stable across Windows and CI.
+* text=auto eol=lf
+
+# Binary assets must never be line-ending converted or diffed as text.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.pdf  binary
+*.woff2 binary
+*.ico  binary
